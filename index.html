@@ -788,7 +788,7 @@
     // =========================================================
     // 【重要設定區】部署好 Google Apps Script 後，請將網址貼在下方引號內
     // =========================================================
-    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwMhjVnZekQnJOLvC7Cf7_JE9BI366RJ7oklCVET88VlirIP9QoeRTbmD_i4xdy9kLC5w/exec';
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby0faIcKVfizfKOmIxvF5PqYoRP4GJek3mQrts9O3EkRqgRTrPMpIVK5uY4kDV4OE07vA/exec';
 
     const GAS_URL_STORAGE_KEY = 'ikea_asc_msc_gas_url_v1';
     const LOCAL_KEY = 'ikea_asc_msc_exam_records_v1';
@@ -1678,7 +1678,7 @@
       const status = document.getElementById('filterStatus')?.value || 'ALL';
 
       return allRecordsCache.filter(r => {
-        const recCourse = r.courseName || 'ASC & MSC 永續海產';
+        const recCourse = normalizeCourseName(r);
         if (courseFilter !== 'ALL' && recCourse !== courseFilter) return false;
         if (kw) {
           const matchId = String(r.staffId || '').toLowerCase().includes(kw);
@@ -1693,6 +1693,16 @@
         if (status === 'RETRY' && isPass) return false;
         return true;
       });
+    }
+
+    // 智慧判別課程名稱（相容舊版 12 欄試算表紀錄：總題數 20 題自動歸類為高風險設備安全訓練）
+    function normalizeCourseName(r) {
+      const raw = (r.courseName || '').trim();
+      const totalQ = Number(r.totalScore || 8);
+      if (totalQ === 20 && (!raw || raw === 'ASC & MSC 永續海產')) {
+        return '高風險設備安全訓練';
+      }
+      return raw || 'ASC & MSC 永續海產';
     }
 
     // 渲染後台統計與表格
@@ -1748,7 +1758,7 @@
       tbody.innerHTML = filtered.map(r => {
         const totalQ = Number(r.totalScore || 8);
         const isPass = (Number(r.score) === totalQ);
-        const recCourse = r.courseName || 'ASC & MSC 永續海產';
+        const recCourse = normalizeCourseName(r);
         const courseBadge = recCourse.includes('高風險')
           ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900">高風險設備</span>'
           : '<span class="px-2 py-0.5 rounded text-xs font-bold bg-teal-100 text-teal-900">ASC & MSC</span>';
@@ -1778,7 +1788,7 @@
       mobileCards.innerHTML = filtered.map(r => {
         const totalQ = Number(r.totalScore || 8);
         const isPass = (Number(r.score) === totalQ);
-        const recCourse = r.courseName || 'ASC & MSC 永續海產';
+        const recCourse = normalizeCourseName(r);
         return `
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2">
             <div class="flex items-center justify-between">
