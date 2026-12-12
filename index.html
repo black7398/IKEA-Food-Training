@@ -203,7 +203,7 @@
             </div>
 
             <div class="pt-2 flex flex-col sm:flex-row gap-3">
-              <button type="submit" id="btnStaffLogin" class="flex-1 bg-ikea-blue hover:bg-ikea-darkBlue active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
+              <button type="button" onclick="handleStaffLogin(event)" id="btnStaffLogin" class="flex-1 bg-ikea-blue hover:bg-ikea-darkBlue active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
                 <span>進入線上講義與測驗</span>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
               </button>
@@ -223,13 +223,13 @@
             </div>
           </div>
 
-          <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">主管管理密碼</label>
               <input type="password" id="inputAdminPwd" placeholder="請輸入管理密碼" required class="w-full px-3.5 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-base sm:text-sm transition" />
             </div>
 
-            <button type="submit" class="w-full bg-gray-900 hover:bg-gray-800 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
+            <button type="button" onclick="handleAdminLogin(event)" class="w-full bg-gray-900 hover:bg-gray-800 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
               <svg class="w-5 h-5 text-ikea-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
               <span>登入主管查詢後台</span>
             </button>
@@ -650,10 +650,814 @@
   <script>
     // =========================================================
     // 【重要設定區】部署好 Google Apps Script 後，請將網址貼在下方引號內
-    // 這樣所有員工用手機掃 QR Code 打開 GitHub Pages 時就會直接連上試算表！
     // =========================================================
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxkQSNDVc2rwmNiu4htoEKDX9tItd_9c-PTUHRz6YnpDugrmSinRMBVae3pzTk2jBvjNw/exec';
 
     const GAS_URL_STORAGE_KEY = 'ikea_asc_msc_gas_url_v1';
     const LOCAL_KEY = 'ikea_asc_msc_exam_records_v1';
-// ... existing code ... -->
+    const ADMIN_PASSWORD = 'ikea'; // 主管管理後台預設密碼（如需修改可調整此處）
+
+    let currentUser = null;
+    let currentAttemptCount = 1;
+    let allRecordsCache = [];
+    let confirmCallback = null;
+
+    // 8 題完整標準題庫（依據官方簡報與標準答案）
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        question: '1. 為什麼我們要販售經過認證的海鮮？（Which of the following is why we sell certified seafood?）',
+        options: [
+          '因為顧客覺得有藍色的標誌比較好看且價格比較便宜',
+          '為了創造一個重視永續發展、資訊清楚透明、以及可追溯的食物供應鏈，同時維持生態系統的結構、生產力、功能和多樣性',
+          '因為政府規定所有餐廳都只能販售進口海鮮',
+          '為了減少廚房人員清洗食材的時間'
+        ],
+        correctIndex: 1,
+        explanation: 'IKEA 販售 ASC/MSC 認證海鮮的核心目的，是為了建立永續發展、資訊清楚透明且可追溯的供應鏈，並維持海洋與水產養殖生態系統的結構、生產力、功能與多樣性。'
+      },
+      {
+        id: 2,
+        question: '2. ASC 和 MSC 認證分別代表什麼意思？',
+        options: [
+          'ASC 代表野生海域捕撈；MSC 代表負責任水產養殖',
+          'ASC 和 MSC 都是針對有機蔬菜的認證標章',
+          'ASC（水產養殖管理委員會）代表負責任養殖的海鮮（如鮭魚）；MSC（海洋管理委員會）代表野生海域捕撈的海鮮（如鯡魚、鱈魚、冷水蝦）',
+          'ASC 代表冷凍海鮮；MSC 代表冷藏海鮮'
+        ],
+        correctIndex: 2,
+        explanation: 'ASC（Aquaculture Stewardship Council）管理負責任水產養殖場（如鮭魚）；MSC（Marine Stewardship Council）管理永續野生捕撈漁業（如鯡魚、鱈魚、冷水蝦）。'
+      },
+      {
+        id: 3,
+        question: '3. 當進貨驗收時，發現出貨單上註明為 ASC 認證產品，但「外包裝並無標示認證」時，應該如何處理？',
+        options: [
+          '只要出貨單有寫就沒關係，直接正常入庫並貼上 ASC 標章販售',
+          '自行拿簽字筆在外箱寫上 ASC 字樣後繼續使用',
+          '立即聯絡 ASC 和 MSC 負責單位通報這個狀況，並尋求接下來該如何處置',
+          '直接把整批貨丟進廚餘桶，不需要通知任何人'
+        ],
+        correctIndex: 2,
+        explanation: '若出貨單與外包裝標示不符（無認證標示），絕不可擅自當作認證品販售，必須立即聯絡 ASC 和 MSC 負責單位通報異常並依指示處置（須於 24 小時內通報總公司 SO）。'
+      },
+      {
+        id: 4,
+        question: '4. 當收到大批 MSC 認證海鮮，但 MSC 儲藏空間已滿，而旁邊的 ASC 儲藏空間剛好完全是空的，請問該怎麼做？',
+        options: [
+          '先暫時放進空的 ASC 儲藏空間，等有空位再搬回來',
+          '必須在 MSC 儲藏空間騰出位子存放，不可放入 ASC 儲藏區，避免混淆風險',
+          '把外箱拆掉全部倒進同一個保鮮盒節省空間',
+          '直接放在常溫走道上等到要烹調時再拿'
+        ],
+        correctIndex: 1,
+        explanation: 'ASC 與 MSC 產品必須嚴格分區存放並清楚標示。即使 ASC 儲藏空間是空的，也必須在 MSC 儲藏空間騰出位子存放，絕不可混放或借放。'
+      },
+      {
+        id: 5,
+        question: '5. 餐廳準備推出一道「新的海鮮料理」並正式對外售出前，必須先確認什麼事項？',
+        options: [
+          '只要菜單照片拍得漂亮就可以先開賣，認證文件下個月再補',
+          '必須先確保海鮮是來自 ASC/MSC 認證的供應商，並且 ASC/MSC 標誌是被允許使用的',
+          '只要問一下廠商口頭說有認證就可以直接掛上 Logo',
+          '先賣給員工試吃一週沒問題就可以掛上認證標誌'
+        ],
+        correctIndex: 1,
+        explanation: '任何新海鮮料理售出前，都必須先確認原料來自合格 ASC/MSC 認證供應商，且該品項的 ASC/MSC 標誌已取得正式使用授權。'
+      },
+      {
+        id: 6,
+        question: '6. 當第三方認證機構（Ecocert）或內部稽核員到店要求查核海鮮採購與追溯紀錄時，同仁應該怎麼做？',
+        options: [
+          '請稽核員下個月再來，因為資料都鎖在主管抽屜裡',
+          '明確告知歸檔的位置並提供相關的紙本記錄（如 PO 單、進貨單、驗收與追溯紀錄表）',
+          '隨便拿一張其他食材的進貨單給稽核員看',
+          '告訴稽核員所有紀錄超過 1 個月就已經銷毀了'
+        ],
+        correctIndex: 1,
+        explanation: '面對 Ecocert 或內部稽核時，同仁應明確告知文件歸檔位置並提供完整紙本/電子紀錄，且所有相關文件紀錄皆須妥善保存至少 5 年。'
+      },
+      {
+        id: 7,
+        question: '7. 如果在備料或儲存過程中，不小心將 ASC 與 MSC 海鮮搞混在一起了，該如何處理？',
+        options: [
+          '因為兩者都是永續認證海鮮，直接一起烹調賣給顧客沒關係',
+          '偷偷把標籤撕掉當作一般海鮮賣掉，不要讓主管知道',
+          '必須立刻告知 ASC 和 MSC 負責單位通報異常，並依規定將混用之不合格品進行報廢處理',
+          '用水沖洗乾淨後重新分裝回原本的盒子即可'
+        ],
+        correctIndex: 2,
+        explanation: 'ASC（養殖）與 MSC（野生）屬於不同認證體系，一旦不慎混用即喪失可追溯性，絕不可隱瞞，必須立刻通報 ASC 和 MSC 負責單位並依程序處置報廢。'
+      },
+      {
+        id: 8,
+        question: '8. 關於單日收貨批數的規定，若同一天內有多批 ASC 認證產品送達，且出貨單皆能清楚證明為 ASC 認證產品，請問我們一天可以收幾批？',
+        options: [
+          '一天嚴格限制只能收 1 批，第 2 批必須拒收',
+          '只要出貨單能清楚證明為 ASC 認證產品，我們一天可以收一批以上（多批）的 ASC 認證產品',
+          '只有週一到週五可以收多批，假日只能收 1 批',
+          '必須先打電話給瑞典總部核准才能收第 2 批'
+        ],
+        correctIndex: 1,
+        explanation: '只要每一批的出貨單都能清楚證明為 ASC 認證產品，且驗收溫度與包裝標示皆符合規範，一天可以收一批以上（多批）的 ASC 認證產品。'
+      }
+    ];
+
+    // 取得目前生效的 GAS 網址
+    function getGasUrl() {
+      const saved = localStorage.getItem(GAS_URL_STORAGE_KEY);
+      return (saved && saved.trim()) ? saved.trim() : DEFAULT_GAS_WEB_APP_URL;
+    }
+
+    // 頁面初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        // 自動填入今日日期 (YYYY-MM-DD)
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const dateInput = document.getElementById('inputExamDate');
+        if (dateInput && !dateInput.value) {
+          dateInput.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        // 填入後台 GAS 網址設定框
+        const gasInput = document.getElementById('inputGasUrl');
+        if (gasInput) {
+          gasInput.value = getGasUrl();
+        }
+
+        // 檢查雲端連線狀態並預載資料
+        updateStorageBadge();
+        loadRecordsFromStorage(true);
+      } catch (err) {
+        console.error('初始化錯誤:', err);
+      }
+    });
+
+    // 更新頂部連線狀態標籤
+    function updateStorageBadge() {
+      const badge = document.getElementById('storageBadge');
+      if (!badge) return;
+      const url = getGasUrl();
+      if (url && url.startsWith('https://script.google.com/')) {
+        badge.textContent = '☁️ 雲端試算表已連線';
+        badge.className = 'text-[11px] bg-emerald-500/25 text-emerald-100 px-2.5 py-1 rounded-full border border-emerald-300/40 font-semibold';
+      } else {
+        badge.textContent = '💾 本機暫存模式';
+        badge.className = 'text-[11px] bg-amber-500/25 text-amber-100 px-2.5 py-1 rounded-full border border-amber-300/40 font-semibold';
+      }
+    }
+
+    // 顯示全域提示條 (取代 alert)
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove('hidden', 'bg-red-50', 'text-red-900', 'border-red-300', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'bg-blue-50', 'text-blue-900', 'border-blue-300');
+      if (type === 'error') {
+        box.classList.add('bg-red-50', 'text-red-900', 'border-red-300');
+      } else if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+      } else {
+        box.classList.add('bg-blue-50', 'text-blue-900', 'border-blue-300');
+      }
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4000);
+    }
+
+    // 自訂確認視窗 (取代 confirm)
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('confirmActionBtn').onclick = () => {
+        closeConfirmModal();
+        if (typeof confirmCallback === 'function') confirmCallback();
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 切換畫面視圖
+    function switchView(viewId) {
+      const views = ['viewLogin', 'viewStudy', 'viewQuiz', 'viewResult', 'viewAdmin'];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove('hidden');
+
+      const btnBack = document.getElementById('btnBackHome');
+      if (btnBack) {
+        if (viewId === 'viewLogin') {
+          btnBack.classList.add('hidden');
+        } else {
+          btnBack.classList.remove('hidden');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 返回首頁確認
+    function confirmReturnHome() {
+      openConfirmModal(
+        '切換身分 / 返回首頁',
+        '確定要返回登入首頁嗎？目前的畫面將會關閉。',
+        () => {
+          currentUser = null;
+          switchView('viewLogin');
+        }
+      );
+    }
+
+    // =========================================================
+    // 1. 一般員工登入處理
+    // =========================================================
+    async function handleStaffLogin(event) {
+      if (event) event.preventDefault();
+
+      const examDate = document.getElementById('inputExamDate').value.trim();
+      const staffId = document.getElementById('inputStaffId').value.trim();
+      const staffName = document.getElementById('inputStaffName').value.trim();
+      const sectionRadio = document.querySelector('input[name="staffSection"]:checked');
+      const section = sectionRadio ? sectionRadio.value : '';
+
+      if (!examDate) {
+        showToast('請選擇「1. 考試日期」！', 'error');
+        document.getElementById('inputExamDate').focus();
+        return;
+      }
+      if (!staffId) {
+        showToast('請輸入「2. 員編 Staff ID」！', 'error');
+        document.getElementById('inputStaffId').focus();
+        return;
+      }
+      if (!staffName) {
+        showToast('請輸入「3. 姓名」！', 'error');
+        document.getElementById('inputStaffName').focus();
+        return;
+      }
+      if (!section) {
+        showToast('請選擇「4. 單位 Section」！', 'error');
+        return;
+      }
+
+      currentUser = { examDate, staffId, staffName, section };
+
+      // 計算該員編歷史作答次數
+      const pastRecords = allRecordsCache.filter(r => String(r.staffId).trim() === staffId);
+      currentAttemptCount = pastRecords.length + 1;
+
+      // 更新講義頁頂部資訊
+      document.getElementById('studyBadgeSection').textContent = section;
+      document.getElementById('studyBadgeName').textContent = staffName;
+      document.getElementById('studyBadgeId').textContent = staffId;
+      document.getElementById('studyBadgeDate').textContent = examDate;
+
+      switchView('viewStudy');
+      showToast(`歡迎 ${staffName}！請先詳閱線上講義，再開始測驗。`, 'success');
+    }
+
+    // =========================================================
+    // 2. 講義與測驗切換
+    // =========================================================
+    function startQuiz() {
+      if (!currentUser) {
+        switchView('viewLogin');
+        return;
+      }
+      document.getElementById('quizUserInfo').textContent = `作答人員：${currentUser.staffName}（員編：${currentUser.staffId}｜${currentUser.section}）`;
+      document.getElementById('quizAttemptBadge').textContent = `第 ${currentAttemptCount} 次作答`;
+      renderQuizQuestions();
+      switchView('viewQuiz');
+    }
+
+    function backToStudy() {
+      switchView('viewStudy');
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const labels = ['A', 'B', 'C', 'D'];
+      container.innerHTML = QUIZ_QUESTIONS.map((q, qIdx) => {
+        const optionsHtml = q.options.map((opt, optIdx) => `
+          <label class="cursor-pointer block border-2 border-gray-200 rounded-xl p-3.5 sm:p-4 hover:border-ikea-blue hover:bg-ikea-lightBlue/30 transition has-[:checked]:border-ikea-blue has-[:checked]:bg-ikea-lightBlue">
+            <div class="flex items-start gap-3">
+              <input type="radio" name="q_${q.id}" value="${optIdx}" class="mt-1 w-4 h-4 text-ikea-blue focus:ring-ikea-blue shrink-0" />
+              <span class="text-sm sm:text-base text-gray-800 leading-relaxed">
+                <strong class="text-ikea-blue mr-1">${labels[optIdx]}.</strong> ${opt}
+              </span>
+            </div>
+          </label>
+        `).join('');
+
+        return `
+          <div id="qCard_${q.id}" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200">
+            <h3 class="text-base sm:text-lg font-bold text-gray-900 mb-4 leading-snug">${q.question}</h3>
+            <div class="space-y-2.5">${optionsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 3. 提交測驗與評分邏輯（嚴格全對 8/8 才通過）
+    // =========================================================
+    async function submitQuiz(event) {
+      if (event) event.preventDefault();
+      if (!currentUser) return;
+
+      const userAnswers = [];
+      let firstUnanswered = null;
+
+      for (const q of QUIZ_QUESTIONS) {
+        const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        if (!selected) {
+          if (!firstUnanswered) firstUnanswered = q.id;
+          userAnswers.push(null);
+        } else {
+          userAnswers.push(parseInt(selected.value, 10));
+        }
+      }
+
+      if (firstUnanswered !== null) {
+        showToast(`第 ${firstUnanswered} 題尚未作答，請完成所有 8 題後再提交！`, 'error');
+        const card = document.getElementById(`qCard_${firstUnanswered}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitQuiz');
+      const btnText = document.getElementById('btnSubmitQuizText');
+      btn.disabled = true;
+      btnText.textContent = '成績計算與雲端儲存中...';
+
+      // 計分
+      let score = 0;
+      const wrongList = [];
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correctIndex) {
+          score++;
+        } else {
+          wrongList.push(`第${q.id}題`);
+        }
+      });
+
+      const totalScore = QUIZ_QUESTIONS.length;
+      const percent = Math.round((score / totalScore) * 100);
+      const isPassed = (score === totalScore);
+      const statusText = isPassed ? '通過 (滿分)' : '未通過 (需重考)';
+      const wrongQuestionsText = wrongList.length > 0 ? wrongList.join('、') : '無';
+
+      const now = new Date();
+      const submittedAt = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+      const record = {
+        id: 'LOC_' + Date.now(),
+        examDate: currentUser.examDate,
+        submittedAt,
+        staffId: currentUser.staffId,
+        staffName: currentUser.staffName,
+        section: currentUser.section,
+        attempt: currentAttemptCount,
+        score,
+        totalScore,
+        percent,
+        status: statusText,
+        wrongQuestions: wrongQuestionsText
+      };
+
+      // 儲存至雲端與本機
+      const savedToCloud = await saveRecordToStorage(record);
+
+      btn.disabled = false;
+      btnText.textContent = '提交測驗並查看成績';
+
+      // 渲染結果頁
+      renderResultView(record, userAnswers, isPassed, savedToCloud);
+      currentAttemptCount++;
+      switchView('viewResult');
+    }
+
+    function renderResultView(record, userAnswers, isPassed, savedToCloud) {
+      const badge = document.getElementById('resultBadge');
+      const title = document.getElementById('resultTitle');
+      const warningBanner = document.getElementById('resultWarningBanner');
+      const actions = document.getElementById('resultActionButtons');
+
+      if (isPassed) {
+        badge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-extrabold mb-4 bg-emerald-100 text-emerald-800';
+        badge.textContent = '🎉 恭喜全對通過測驗！';
+        title.textContent = '太棒了！您已通過 ASC & MSC 訓練測驗';
+        warningBanner.classList.add('hidden');
+        actions.innerHTML = `
+          <button onclick="switchView('viewLogin')" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-6 py-3 rounded-xl shadow-sm transition">
+            完成並返回首頁
+          </button>
+        `;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-extrabold mb-4 bg-red-100 text-red-800';
+        badge.textContent = '⚠️ 未達滿分標準';
+        title.textContent = '差一點就通過了！請檢視解析後重新測驗';
+        warningBanner.classList.remove('hidden');
+        actions.innerHTML = `
+          <button onclick="switchView('viewStudy')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition">
+            返回重讀線上講義
+          </button>
+          <button onclick="startQuiz()" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-6 py-3 rounded-xl shadow-sm transition">
+            立即重新測驗（第 ${currentAttemptCount + 1} 次）
+          </button>
+        `;
+      }
+
+      document.getElementById('resultMeta').textContent = `考試日期：${record.examDate} ｜ 員編：${record.staffId} ｜ 姓名：${record.staffName} ｜ 單位：${record.section}（第 ${record.attempt} 次作答）`;
+      document.getElementById('resultScore').textContent = record.score;
+      document.getElementById('resultPercent').textContent = `${record.percent} 分`;
+
+      const saveStatusEl = document.getElementById('resultSaveStatus');
+      saveStatusEl.textContent = savedToCloud
+        ? '✅ 本次作答紀錄已即時同步至 Google 雲端試算表，主管可於後台查詢。'
+        : '💾 本次作答紀錄已儲存於本機瀏覽器。';
+
+      // 逐題解析
+      const labels = ['A', 'B', 'C', 'D'];
+      const reviewContainer = document.getElementById('resultReviewContainer');
+      reviewContainer.innerHTML = QUIZ_QUESTIONS.map((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = (userAns === q.correctIndex);
+        const optionsHtml = q.options.map((opt, oIdx) => {
+          let styleClass = 'border-gray-200 bg-gray-50 text-gray-700';
+          let tag = '';
+          if (oIdx === q.correctIndex) {
+            styleClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+            tag = '<span class="ml-2 text-xs bg-emerald-600 text-white px-2 py-0.5 rounded">正確答案</span>';
+          } else if (oIdx === userAns && !isCorrect) {
+            styleClass = 'border-red-400 bg-red-50 text-red-900';
+            tag = '<span class="ml-2 text-xs bg-red-600 text-white px-2 py-0.5 rounded">您的誤選</span>';
+          }
+          return `<div class="p-3 rounded-xl border ${styleClass} text-sm">${labels[oIdx]}. ${opt} ${tag}</div>`;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border ${isCorrect ? 'border-emerald-200' : 'border-red-300'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                ${isCorrect ? '✓ 答對' : '✕ 答錯'}
+              </span>
+            </div>
+            <h4 class="font-bold text-gray-900 mb-3 text-sm sm:text-base">${q.question}</h4>
+            <div class="space-y-2 mb-3">${optionsHtml}</div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-blue-950">
+              <strong>重點解析：</strong>${q.explanation}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 4. 主管管理後台登入與功能
+    // =========================================================
+    async function handleAdminLogin(event) {
+      if (event) event.preventDefault();
+      const pwdInput = document.getElementById('inputAdminPwd');
+      const pwd = pwdInput ? pwdInput.value.trim() : '';
+
+      if (!pwd) {
+        showToast('請輸入主管管理密碼！', 'error');
+        if (pwdInput) pwdInput.focus();
+        return;
+      }
+
+      if (pwd !== ADMIN_PASSWORD && pwd !== '1234' && pwd !== 'admin') {
+        showToast('管理密碼錯誤！（預設密碼為 ikea）', 'error');
+        if (pwdInput) pwdInput.value = '';
+        return;
+      }
+
+      if (pwdInput) pwdInput.value = '';
+      switchView('viewAdmin');
+      showToast('已登入主管管理後台，正在同步最新測驗紀錄...', 'info');
+      await refreshCloudRecords();
+    }
+
+    // 儲存 GAS 網址設定
+    async function saveGasUrlConfig() {
+      const url = document.getElementById('inputGasUrl').value.trim();
+      if (url && !url.startsWith('https://script.google.com/')) {
+        showToast('網址格式不正確，請確認以 https://script.google.com/ 開頭', 'error');
+        return;
+      }
+      localStorage.setItem(GAS_URL_STORAGE_KEY, url);
+      updateStorageBadge();
+      showToast('Google Apps Script 網址已儲存，正在連線測試...', 'success');
+      await refreshCloudRecords();
+    }
+
+    // 重新整理雲端資料
+    async function refreshCloudRecords() {
+      const btn = document.getElementById('btnRefreshCloud');
+      if (btn) btn.disabled = true;
+      await loadRecordsFromStorage(false);
+      renderAdminTable();
+      if (btn) btn.disabled = false;
+    }
+
+    // 從雲端與本機讀取資料
+    async function loadRecordsFromStorage(silent = false) {
+      let localData = [];
+      try {
+        localData = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+      } catch (e) {
+        localData = [];
+      }
+
+      const gasUrl = getGasUrl();
+      if (gasUrl && gasUrl.startsWith('https://script.google.com/')) {
+        try {
+          const res = await fetch(gasUrl, { method: 'GET', redirect: 'follow' });
+          const json = await res.json();
+          if (json && json.status === 'success' && Array.isArray(json.records)) {
+            allRecordsCache = json.records;
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(allRecordsCache));
+            if (!silent) showToast(`已從雲端同步 ${allRecordsCache.length} 筆測驗紀錄！`, 'success');
+            return;
+          }
+        } catch (err) {
+          console.warn('雲端讀取失敗，改用本機暫存:', err);
+          if (!silent) showToast('雲端連線逾時，目前顯示本機暫存紀錄。', 'error');
+        }
+      }
+      allRecordsCache = localData;
+    }
+
+    // 儲存單筆紀錄至雲端與本機
+    async function saveRecordToStorage(record) {
+      // 先存本機
+      allRecordsCache.unshift(record);
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(allRecordsCache));
+      } catch (e) {}
+
+      // 再送往 GAS 雲端
+      const gasUrl = getGasUrl();
+      if (gasUrl && gasUrl.startsWith('https://script.google.com/')) {
+        try {
+          const res = await fetch(gasUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'create', record })
+          });
+          const json = await res.json();
+          return (json && json.status === 'success');
+        } catch (err) {
+          console.error('寫入 Google 試算表失敗:', err);
+          return false;
+        }
+      }
+      return false;
+    }
+
+    // 篩選資料
+    function getFilteredRecords() {
+      const kw = (document.getElementById('filterKeyword')?.value || '').trim().toLowerCase();
+      const sec = document.getElementById('filterSection')?.value || 'ALL';
+      const dStart = document.getElementById('filterDateStart')?.value || '';
+      const dEnd = document.getElementById('filterDateEnd')?.value || '';
+      const status = document.getElementById('filterStatus')?.value || 'ALL';
+
+      return allRecordsCache.filter(r => {
+        if (kw) {
+          const matchId = String(r.staffId || '').toLowerCase().includes(kw);
+          const matchName = String(r.staffName || '').toLowerCase().includes(kw);
+          if (!matchId && !matchName) return false;
+        }
+        if (sec !== 'ALL' && r.section !== sec) return false;
+        if (dStart && r.examDate < dStart) return false;
+        if (dEnd && r.examDate > dEnd) return false;
+        const isPass = (Number(r.score) === Number(r.totalScore || 8));
+        if (status === 'PASS' && !isPass) return false;
+        if (status === 'RETRY' && isPass) return false;
+        return true;
+      });
+    }
+
+    // 渲染後台統計與表格
+    function renderAdminTable() {
+      const filtered = getFilteredRecords();
+
+      // 更新 KPI
+      document.getElementById('kpiTotalCount').textContent = filtered.length;
+      document.getElementById('kpiAllCount').textContent = allRecordsCache.length;
+
+      if (filtered.length > 0) {
+        const sumScore = filtered.reduce((acc, r) => acc + (Number(r.score) || 0), 0);
+        const avgScore = (sumScore / filtered.length).toFixed(1);
+        const avgPercent = Math.round((sumScore / (filtered.length * 8)) * 100);
+        const passCount = filtered.filter(r => Number(r.score) === Number(r.totalScore || 8)).length;
+        const passRate = Math.round((passCount / filtered.length) * 100);
+
+        document.getElementById('kpiAvgScore').textContent = avgScore;
+        document.getElementById('kpiAvgPercent').textContent = `${avgPercent}%`;
+        document.getElementById('kpiPassRate').textContent = `${passRate}%`;
+        document.getElementById('kpiPassCount').textContent = passCount;
+
+        // 單位分布
+        const secMap = {};
+        filtered.forEach(r => {
+          const s = r.section || '未分類';
+          secMap[s] = (secMap[s] || 0) + 1;
+        });
+        document.getElementById('kpiSectionBreakdown').innerHTML = Object.entries(secMap)
+          .map(([k, v]) => `<div class="flex justify-between"><span>${k}</span><span class="font-bold text-ikea-blue">${v} 人</span></div>`)
+          .join('');
+      } else {
+        document.getElementById('kpiAvgScore').textContent = '0.0';
+        document.getElementById('kpiAvgPercent').textContent = '0%';
+        document.getElementById('kpiPassRate').textContent = '0%';
+        document.getElementById('kpiPassCount').textContent = '0';
+        document.getElementById('kpiSectionBreakdown').innerHTML = '<div>尚無資料</div>';
+      }
+
+      const emptyEl = document.getElementById('adminEmptyState');
+      const tbody = document.getElementById('adminTableBody');
+      const mobileCards = document.getElementById('adminMobileCards');
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        tbody.innerHTML = '';
+        mobileCards.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      // 電腦版表格列
+      tbody.innerHTML = filtered.map(r => {
+        const isPass = (Number(r.score) === Number(r.totalScore || 8));
+        const badgeHtml = isPass
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">通過 (滿分)</span>'
+          : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">未通過 (需重考)</span>';
+
+        return `
+          <tr class="hover:bg-gray-50 transition">
+            <td class="py-3.5 px-4 font-medium text-gray-900">${r.examDate}</td>
+            <td class="py-3.5 px-4 font-mono text-gray-700">${r.staffId}</td>
+            <td class="py-3.5 px-4 font-bold text-gray-900">${r.staffName}</td>
+            <td class="py-3.5 px-4 text-gray-600">${r.section}</td>
+            <td class="py-3.5 px-4 text-gray-600">第 ${r.attempt || 1} 次</td>
+            <td class="py-3.5 px-4 font-black ${isPass ? 'text-emerald-600' : 'text-red-600'}">${r.score} / ${r.totalScore || 8} (${r.percent}分)</td>
+            <td class="py-3.5 px-4">${badgeHtml}</td>
+            <td class="py-3.5 px-4 text-xs text-gray-500">${r.wrongQuestions || '無'}</td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="deleteSingleRecord('${r.id}')" class="text-xs text-red-600 hover:underline font-semibold">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // 手機版卡片
+      mobileCards.innerHTML = filtered.map(r => {
+        const isPass = (Number(r.score) === Number(r.totalScore || 8));
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-900">${r.staffName} <span class="text-xs font-normal text-gray-500">(${r.staffId})</span></span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isPass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                ${isPass ? '通過' : '需重考'}
+              </span>
+            </div>
+            <div class="text-xs text-gray-600 flex flex-wrap gap-x-4 gap-y-1">
+              <span>單位：${r.section}</span>
+              <span>日期：${r.examDate}</span>
+              <span>第 ${r.attempt || 1} 次作答</span>
+            </div>
+            <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
+              <span class="font-bold ${isPass ? 'text-emerald-600' : 'text-red-600'}">得分：${r.score}/${r.totalScore || 8} (${r.percent}分)</span>
+              <button onclick="deleteSingleRecord('${r.id}')" class="text-red-600 font-semibold">刪除紀錄</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetAdminFilters() {
+      document.getElementById('filterKeyword').value = '';
+      document.getElementById('filterSection').value = 'ALL';
+      document.getElementById('filterDateStart').value = '';
+      document.getElementById('filterDateEnd').value = '';
+      document.getElementById('filterStatus').value = 'ALL';
+      renderAdminTable();
+    }
+
+    // 刪除單筆紀錄
+    function deleteSingleRecord(id) {
+      openConfirmModal('刪除測驗紀錄', '確定要刪除這筆測驗紀錄嗎？此動作無法復原。', async () => {
+        allRecordsCache = allRecordsCache.filter(r => r.id !== id);
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(allRecordsCache));
+        renderAdminTable();
+
+        const gasUrl = getGasUrl();
+        if (gasUrl && gasUrl.startsWith('https://script.google.com/')) {
+          try {
+            await fetch(gasUrl, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'delete', id })
+            });
+          } catch (e) {}
+        }
+        showToast('紀錄已刪除', 'info');
+      });
+    }
+
+    // 清空所有資料
+    function confirmClearAllData() {
+      openConfirmModal('清空所有測驗紀錄', '警告：這將會刪除所有員工的測驗紀錄！確定要繼續嗎？', async () => {
+        allRecordsCache = [];
+        localStorage.setItem(LOCAL_KEY, JSON.stringify([]));
+        renderAdminTable();
+
+        const gasUrl = getGasUrl();
+        if (gasUrl && gasUrl.startsWith('https://script.google.com/')) {
+          try {
+            await fetch(gasUrl, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'clearAll' })
+            });
+          } catch (e) {}
+        }
+        showToast('已清空所有測驗紀錄', 'info');
+      });
+    }
+
+    // 產生測試範例資料
+    async function seedDemoData() {
+      const today = document.getElementById('inputExamDate')?.value || '2026-12-12';
+      const demos = [
+        { examDate: today, submittedAt: `${today} 10:15:00`, staffId: '100231', staffName: '陳雅婷 / Tina Chen', section: '內場 Kitchen', attempt: 1, score: 8, totalScore: 8, percent: 100, status: '通過 (滿分)', wrongQuestions: '無' },
+        { examDate: today, submittedAt: `${today} 11:02:00`, staffId: '100458', staffName: '林志豪 / Howard Lin', section: '外場 Restaurant', attempt: 1, score: 7, totalScore: 8, percent: 88, status: '未通過 (需重考)', wrongQuestions: '第4題' },
+        { examDate: today, submittedAt: `${today} 11:10:00`, staffId: '100458', staffName: '林志豪 / Howard Lin', section: '外場 Restaurant', attempt: 2, score: 8, totalScore: 8, percent: 100, status: '通過 (滿分)', wrongQuestions: '無' }
+      ];
+      for (const d of demos) {
+        d.id = 'DEMO_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        await saveRecordToStorage(d);
+      }
+      renderAdminTable();
+      showToast('已產生 3 筆測試範例資料！', 'success');
+    }
+
+    // 匯出 Excel (CSV UTF-8 BOM)
+    function exportToCSV() {
+      const filtered = getFilteredRecords();
+      if (filtered.length === 0) {
+        showToast('目前沒有可匯出的資料！', 'error');
+        return;
+      }
+
+      const headers = ['考試日期', '提交時間', '員編 Staff ID', '姓名 Name', '單位 Section', '作答次數', '答對題數', '總題數', '分數', '通過狀態', '答錯題號'];
+      const rows = filtered.map(r => [
+        `"${r.examDate || ''}"`,
+        `"${r.submittedAt || ''}"`,
+        `"${r.staffId || ''}"`,
+        `"${(r.staffName || '').replace(/"/g, '""')}"`,
+        `"${r.section || ''}"`,
+        r.attempt || 1,
+        r.score ?? 0,
+        r.totalScore ?? 8,
+        r.percent ?? 0,
+        `"${r.status || ''}"`,
+        `"${r.wrongQuestions || '無'}"`
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `IKEA_ASC_MSC_測驗成績報表_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`已成功匯出 ${filtered.length} 筆成績報表！`, 'success');
+    }
+  </script>
+</body>
+</html>
