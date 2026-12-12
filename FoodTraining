@@ -656,7 +656,7 @@
     // 【重要設定區】部署好 Google Apps Script 後，請將網址貼在下方引號內
     // 這樣所有員工用手機掃 QR Code 打開 GitHub Pages 時就會直接連上試算表！
     // =========================================================
-    const DEFAULT_GAS_WEB_APP_URL = '';
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxkQSNDVc2rwmNiu4htoEKDX9tItd_9c-PTUHRz6YnpDugrmSinRMBVae3pzTk2jBvjNw/exec';
 
     const GAS_URL_STORAGE_KEY = 'ikea_asc_msc_gas_url_v1';
     const LOCAL_KEY = 'ikea_asc_msc_exam_records_v1';
