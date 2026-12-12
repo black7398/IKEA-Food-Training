@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IKEA Food｜TAS ASC & MSC Store Training 線上講義與測驗系統</title>
+  <title>IKEA Food｜線上講義與全員測驗系統</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Google Fonts: Inter & Noto Sans TC -->
@@ -73,8 +73,8 @@
           IKEA Food
         </div>
         <div>
-          <h1 class="font-bold text-sm sm:text-lg leading-tight">TAS ASC & MSC Store Training</h1>
-          <p class="text-[11px] sm:text-xs text-blue-100">永續海產認證管理｜線上講義與全員測驗</p>
+          <h1 class="font-bold text-sm sm:text-lg leading-tight">IKEA Food Store Training 線上訓練與測驗</h1>
+          <p class="text-[11px] sm:text-xs text-blue-100">ASC & MSC 永續海產管理 ｜ 高風險設備安全訓練</p>
         </div>
       </div>
 
@@ -118,24 +118,24 @@
         <div class="relative z-10 max-w-2xl">
           <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-semibold mb-3">
             <span class="w-2 h-2 rounded-full bg-ikea-yellow"></span>
-            for IFB Everyone 全員必修訓練
+            for IFB Everyone 全員必修訓練平台
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2 tracking-tight">永續海產，你我把關</h2>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2 tracking-tight">專業安全、永續海產，你我把關</h2>
           <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
-            請選擇您的登入身分：一般員工請填寫基本資料閱讀線上講義並完成測驗；主管可登入管理後台查閱人員考試紀錄與匯出 Excel 報表。
+            請先選擇本次要進行的訓練課程並填寫基本資料，閱讀線上精華講義後完成測驗；主管可登入管理後台查閱各課程成績紀錄與匯出 Excel 報表。
           </p>
         </div>
         <!-- 裝飾幾何圖形 -->
         <div class="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 gap-3 opacity-90">
           <div class="bg-[#00A896] text-white px-4 py-3 rounded-xl shadow-md text-center">
-            <div class="text-xs font-bold uppercase tracking-wider opacity-90">Farmed Responsibly</div>
-            <div class="text-2xl font-black">ASC</div>
-            <div class="text-[11px] mt-0.5">負責任養殖水產</div>
+            <div class="text-xs font-bold uppercase tracking-wider opacity-90">Seafood</div>
+            <div class="text-xl font-black">ASC & MSC</div>
+            <div class="text-[11px] mt-0.5">永續海產認證</div>
           </div>
-          <div class="bg-[#003B70] text-white px-4 py-3 rounded-xl shadow-md text-center border border-white/20">
-            <div class="text-xs font-bold uppercase tracking-wider opacity-90">Wild Caught</div>
-            <div class="text-2xl font-black">MSC</div>
-            <div class="text-[11px] mt-0.5">永續野生捕撈</div>
+          <div class="bg-[#D97706] text-white px-4 py-3 rounded-xl shadow-md text-center border border-white/20">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-90">Safety</div>
+            <div class="text-xl font-black">高風險設備</div>
+            <div class="text-[11px] mt-0.5">操作與緊急應變</div>
           </div>
         </div>
       </div>
@@ -151,19 +151,40 @@
             </div>
             <div>
               <h3 class="text-xl font-bold text-gray-900">一般員工登入（講義與測驗）</h3>
-              <p class="text-xs text-gray-500">填寫基本資料後，將先進入線上精華講義，再進行 8 題線上測驗</p>
-            </div>
-          </div>
-
-          <!-- 嚴格全對通過標準提示框 -->
-          <div class="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex items-start gap-2.5">
-            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-            <div>
-              <span class="font-bold">通過標準：</span>必須<strong>全對（8/8 題，100 分）</strong>才算通過；未達滿分須重新閱讀講義並再次測驗。
+              <p class="text-xs text-gray-500">選擇訓練課程並填寫基本資料後，將先進入線上精華講義，再進行測驗</p>
             </div>
           </div>
 
           <form id="staffLoginForm" onsubmit="handleStaffLogin(event)" class="space-y-4">
+            <!-- 選擇訓練課程 -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">0. 選擇訓練課程 Course <span class="text-red-500">*</span></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer border-2 border-gray-200 rounded-xl p-3.5 flex items-start gap-3 hover:border-ikea-blue hover:bg-ikea-lightBlue/40 transition has-[:checked]:border-ikea-blue has-[:checked]:bg-ikea-lightBlue">
+                  <input type="radio" name="courseSelect" value="ASC_MSC" checked onchange="updateLoginPassRuleHint()" class="mt-1 w-5 h-5 text-ikea-blue focus:ring-ikea-blue shrink-0" />
+                  <div>
+                    <div class="text-sm sm:text-base font-bold text-gray-900">ASC & MSC 永續海產</div>
+                    <div class="text-xs text-gray-600 mt-0.5">共 8 題｜須全對（100分）通過</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer border-2 border-gray-200 rounded-xl p-3.5 flex items-start gap-3 hover:border-amber-600 hover:bg-amber-50/50 transition has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50">
+                  <input type="radio" name="courseSelect" value="HIGH_RISK" onchange="updateLoginPassRuleHint()" class="mt-1 w-5 h-5 text-amber-600 focus:ring-amber-600 shrink-0" />
+                  <div>
+                    <div class="text-sm sm:text-base font-bold text-gray-900">高風險設備安全訓練</div>
+                    <div class="text-xs text-gray-600 mt-0.5">共 20 題｜須全對（100分）通過</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 通過標準提示框 -->
+            <div id="loginPassRuleBox" class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex items-start gap-2.5">
+              <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              <div id="loginPassRuleText">
+                <span class="font-bold">通過標準：</span>必須<strong>全對（8/8 題，100 分）</strong>才算通過；未達滿分須重新閱讀講義並再次測驗。
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">1. 考試日期 <span class="text-red-500">*</span></label>
@@ -255,6 +276,7 @@
       <!-- 考生資訊列與步驟指示 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-lg" id="studyBadgeCourse">課程名稱</span>
           <span class="bg-ikea-lightBlue text-ikea-blue font-bold px-3 py-1 rounded-lg" id="studyBadgeSection">單位</span>
           <span class="font-bold text-gray-900" id="studyBadgeName">姓名</span>
           <span class="text-gray-500">員編：<strong class="text-gray-800" id="studyBadgeId">-</strong></span>
@@ -270,8 +292,8 @@
       <!-- 講義標題與快速跳轉測驗按鈕 -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 class="text-2xl font-extrabold text-gray-900">ASC & MSC 永續海產管理｜線上精華講義</h2>
-          <p class="text-sm text-gray-600 mt-1">請詳閱以下 4 大核心規範，閱讀完畢後點擊按鈕開始測驗。<span class="font-bold text-amber-800">（通過標準：必須全對 8/8 題、100 分才算通過；未達滿分須重新閱讀講義並再次測驗）</span></p>
+          <h2 id="studyMainTitle" class="text-2xl font-extrabold text-gray-900">線上精華講義</h2>
+          <p id="studySubDesc" class="text-sm text-gray-600 mt-1">請詳閱以下核心規範，閱讀完畢後點擊按鈕開始測驗。</p>
         </div>
         <button onclick="startQuiz()" class="shrink-0 bg-ikea-yellow hover:bg-ikea-darkYellow text-ikea-blue font-extrabold px-5 py-2.5 rounded-xl shadow-sm transition text-sm flex items-center justify-center gap-1.5">
           <span>直接前往測驗</span>
@@ -279,9 +301,8 @@
         </button>
       </div>
 
-      <!-- 4 大講義模組卡片 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        
+      <!-- 講義內容容器（依據課程動態切換顯示 ASC_MSC 或 HIGH_RISK） -->
+      <div id="studyContentAscMsc" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <!-- 模組 1 -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 hover:border-ikea-blue/50 transition">
           <div class="flex items-center justify-between mb-4">
@@ -387,14 +408,120 @@
             </li>
           </ul>
         </div>
+      </div>
 
+      <!-- 高風險設備訓練講義內容 -->
+      <div id="studyContentHighRisk" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <!-- 模組 1：蒸烤箱 & 電磁爐 & 保溫車 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 hover:border-amber-500/50 transition">
+          <div class="flex items-center justify-between mb-4">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">模組 01｜加熱與保溫設備</span>
+            <span class="text-xs text-gray-400 font-medium">蒸烤箱 / 電磁爐 / 保溫車</span>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-3">蒸烤箱、電磁爐與保溫車安全規範</h3>
+          <div class="space-y-3 text-sm text-gray-700 leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+              <div class="font-bold text-red-900 mb-1">1. 蒸烤箱（Combi Oven）防燙與操作</div>
+              <ul class="list-disc pl-4 space-y-1 text-red-950">
+                <li><strong>開門兩段式防蒸氣燙傷：</strong>開啟門把時應先轉至第一段微開釋放內部高溫蒸氣，待蒸氣散去後再完全打開爐門；<strong>身體不可正對爐門站立</strong>。</li>
+                <li><strong>取放烤盤規範：</strong>端取高溫烤盤務必配戴乾燥厚隔熱手套，<strong>裝有湯汁的深烤盤應低於視線高度（腰部以下）平穩取出</strong>，嚴禁高舉過肩以免湯汁潑灑燙傷臉部或胸口。</li>
+                <li><strong>清潔藥劑安全：</strong>使用自動清洗藥劑（錠劑/液體）時必須配戴防護手套與護目鏡，嚴禁在爐腔高溫（超過 60℃）時直接噴灑化學清潔劑。</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900 mb-1">2. 電磁爐（Induction Cooker）</div>
+              <p>嚴禁在爐面上放置金屬湯匙、刀具、錫箔紙或空鍋乾燒（會引發瞬間高熱或電磁感應火花）；若玻璃面板出現裂痕必須立即停用並報修，嚴禁用水直接沖洗爐體主機。</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900 mb-1">3. 保溫車（Banquet Cart）</div>
+              <p>移動前確認電源線已拔除並掛妥、門扣已確實扣緊；推車行進時<strong>雙手握緊推把「向前推」</strong>（不可拉著走或遮擋視線），通過門檻或斜坡時應減速慢行。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模組 2：油炸鍋 & 四方炒鍋 & Line 台 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 hover:border-amber-500/50 transition">
+          <div class="flex items-center justify-between mb-4">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">模組 02｜高溫油炸與烹調</span>
+            <span class="text-xs text-gray-400 font-medium">油炸鍋 / 四方炒鍋 / Line 台</span>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-3">油炸鍋、四方炒鍋與 Line 台操作安全</h3>
+          <div class="space-y-3 text-sm text-gray-700 leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="font-bold text-amber-950 mb-1">1. 油炸鍋（Deep Fryer）嚴防油爆與火災</div>
+              <ul class="list-disc pl-4 space-y-1 text-amber-900">
+                <li><strong>水火不容原則：</strong>食材下鍋前應盡量抖除多餘冰霜與水分；<strong>絕對禁止用水撲滅油鍋起火</strong>（會造成劇烈油爆火球），應立即關閉電源並蓋上鍋蓋或使用滅火毯 / 廚房專用（K類/濕式化學）滅火器。</li>
+                <li><strong>濾油與換油作業：</strong>必須待油溫冷卻至 <strong>50℃ 以下（安全溫度）</strong>並穿戴防燙圍裙、防護手套與護目鏡後方可進行濾油或廢油排放，嚴禁熱油狀態下換油。</li>
+                <li>油位必須保持在 MIN 與 MAX 刻度線之間，過低易導致加熱管過熱起火。</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900 mb-1">2. 四方炒鍋（Tilting Pan / Bratt Pan）</div>
+              <p>傾斜倒出食物或清洗水時，動作應緩慢平穩並確認前方無人站立；加熱前確認鍋內有油或水，切勿空鍋高溫乾燒；合上鍋蓋時注意手指遠離絞鏈夾傷區。</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900 mb-1">3. Line 台（出餐保溫台 / 切台）</div>
+              <p>水浴式保溫台須定期檢查水位，避免乾燒損壞加熱管；更換高溫 GN 盤時必須使用夾具或隔熱手套，切勿徒手觸碰金屬邊緣；台面與地面保持乾燥防滑。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模組 3：二氧化碳氣瓶 & 化學藥劑與抹布管理 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 hover:border-amber-500/50 transition">
+          <div class="flex items-center justify-between mb-4">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">模組 03｜氣體鋼瓶與清潔管理</span>
+            <span class="text-xs text-gray-400 font-medium">CO₂ 氣瓶 / 藥劑與抹布</span>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-3">二氧化碳（CO₂）氣瓶與清潔藥劑規範</h3>
+          <div class="space-y-3 text-sm text-gray-700 leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="font-bold text-blue-950 mb-1">1. 二氧化碳（CO₂）氣瓶安全管理</div>
+              <ul class="list-disc pl-4 space-y-1 text-blue-900">
+                <li><strong>直立固定：</strong>氣瓶無論滿瓶或空瓶，<strong>必須直立擺放並使用安全鐵鍊或固定帶牢牢固定於牆面/專用架上</strong>，嚴禁橫放或無固定靠牆站立（倒地撞斷閥門會如火箭般噴飛）。</li>
+                <li><strong>搬運與環境：</strong>搬運時須使用專用氣瓶推車並鎖緊保護蓋，嚴禁在地上滾動或拖拉；存放處須保持通風良好並遠離熱源。</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
+              <div class="font-bold text-purple-950 mb-1">2. 清潔藥劑與分色抹布管理</div>
+              <ul class="list-disc pl-4 space-y-1 text-purple-900">
+                <li><strong>嚴禁混用藥劑：</strong>不同清潔劑（特別是含氯漂白水與酸性清潔劑）<strong>絕對不可混合使用</strong>，以免產生有毒氯氣；分裝瓶必須貼有清晰完整的中文內容物與危害標示，嚴禁使用飲料寶特瓶分裝。</li>
+                <li><strong>抹布管理原則：</strong>抹布須依區域嚴格分色使用（避免交叉污染），使用後須徹底清洗消毒並晾乾，<strong>嚴禁將抹布放置在高溫爐具旁或電器散熱孔上烘乾</strong>，以免引發火災。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模組 4：緊急應變與燙傷急救（沖脫泡蓋送） -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 hover:border-amber-500/50 transition">
+          <div class="flex items-center justify-between mb-4">
+            <span class="bg-red-100 text-red-800 text-xs font-extrabold px-3 py-1 rounded-full">模組 04｜緊急應變與急救</span>
+            <span class="text-xs text-gray-400 font-medium">燙傷處置 / 火災切斷</span>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-3">燒燙傷急救五步驟與突發事故應變</h3>
+          <div class="space-y-3 text-sm text-gray-700 leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+              <div class="font-bold text-red-900 mb-1">1. 燒燙傷緊急處理標準五步驟：「沖、脫、泡、蓋、送」</div>
+              <ul class="space-y-1.5 text-red-950">
+                <li><strong>① 沖：</strong>立即以<strong>流動的冷水（常溫自來水）持續沖洗傷口 15～30 分鐘</strong>降低皮膚表面熱度（嚴禁直接用冰塊冰敷，以免凍傷組織）。</li>
+                <li><strong>② 脫：</strong>在冷水中小心剪開或脫除覆蓋在傷口上的衣物；<strong>若衣物與皮膚黏連，切勿強行撕扯</strong>，應保留黏連部分剪開周圍衣物。</li>
+                <li><strong>③ 泡：</strong>將傷處持續浸泡在冷水中 15～30 分鐘緩和疼痛（若大面積燙傷或意識不清則不可浸泡過久以免失溫）。</li>
+                <li><strong>④ 蓋：</strong>使用乾淨無菌紗布或清潔布料輕輕覆蓋傷口保護，<strong>絕對不可塗抹醬油、牙膏、沙拉油、萬金油或自行刺破水泡</strong>。</li>
+                <li><strong>⑤ 送：</strong>立即通報值班主管與醫護人員，並迅速送醫治療與填寫工安事故通報單。</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="font-bold text-gray-900 mb-1">2. 設備異常與緊急停止原則</div>
+              <p>發現設備冒煙、漏電、異味或管線漏氣時，應立即按下<strong>緊急停止按鈕（Emergency Stop）</strong>並切斷總電源/氣源，第一時間疏散周邊人員並通報值班主管與設施維護（FM）團隊。</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 底部開始測驗行動呼籲區 -->
       <div class="bg-ikea-blue rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <h3 class="text-xl font-bold">準備好進行線上測驗了嗎？</h3>
-          <p class="text-sm text-blue-100 mt-1">通過標準：必須<strong>全對（8/8 題，100 分）</strong>才算通過；未達滿分須重新閱讀講義並再次測驗。</p>
+          <p id="studyBottomRuleText" class="text-sm text-blue-100 mt-1">通過標準：必須<strong>全對（100 分）</strong>才算通過；未達滿分須重新閱讀講義並再次測驗。</p>
         </div>
         <button onclick="startQuiz()" class="w-full sm:w-auto bg-ikea-yellow hover:bg-ikea-darkYellow text-ikea-blue font-black text-base px-8 py-3.5 rounded-xl shadow-md hover:shadow-xl transition flex items-center justify-center gap-2 shrink-0">
           <span>我已閱讀完畢，開始測驗</span>
@@ -411,6 +538,7 @@
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 mb-6 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="bg-amber-100 text-amber-900 font-extrabold px-2.5 py-0.5 rounded-lg text-xs" id="quizCourseBadge">課程</span>
             <span class="font-bold text-ikea-blue" id="quizUserInfo">作答人員：-</span>
             <span id="quizAttemptBadge" class="text-xs font-extrabold bg-blue-100 text-ikea-blue px-2.5 py-0.5 rounded-full">第 1 次作答</span>
           </div>
@@ -419,8 +547,8 @@
             返回複習線上講義
           </button>
         </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-amber-900">
-          通過標準：必須全對（8/8 題，100 分）才算通過；未達滿分須重新閱讀講義並再次測驗。
+        <div id="quizPassRuleBanner" class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-amber-900">
+          通過標準：必須全對（100 分）才算通過；未達滿分須重新閱讀講義並再次測驗。
         </div>
       </div>
 
@@ -431,8 +559,8 @@
         </div>
 
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="text-sm text-gray-600 text-center sm:text-left">
-            請確認 8 題皆已作答完畢再提交試卷。
+          <div id="quizSubmitHint" class="text-sm text-gray-600 text-center sm:text-left">
+            請確認所有題目皆已作答完畢再提交試卷。
           </div>
           <button type="submit" id="btnSubmitQuiz" class="w-full sm:w-auto bg-ikea-blue hover:bg-ikea-darkBlue active:scale-[0.99] text-white font-bold text-base px-8 py-4 sm:py-3.5 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -453,13 +581,13 @@
         </div>
         <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mb-2" id="resultTitle">測驗完成！</h2>
         <div id="resultWarningBanner" class="hidden max-w-xl mx-auto mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-900 text-sm font-bold">
-          未達滿分（須全對 8/8 題才算通過），請檢視錯題解析並重新測驗
+          未達滿分（須全對才算通過），請檢視錯題解析並重新測驗
         </div>
-        <p class="text-sm text-gray-500 mb-6" id="resultMeta">考試日期：- ｜ 員編：- ｜ 姓名：- ｜ 單位：-</p>
+        <p class="text-sm text-gray-500 mb-6" id="resultMeta">課程：- ｜ 考試日期：- ｜ 員編：- ｜ 姓名：- ｜ 單位：-</p>
 
         <div class="inline-flex items-baseline justify-center gap-2 bg-gray-50 px-8 py-4 rounded-2xl border border-gray-200 mb-6">
           <span class="text-5xl font-black text-ikea-blue" id="resultScore">8</span>
-          <span class="text-xl font-bold text-gray-400">/ 8 題</span>
+          <span class="text-xl font-bold text-gray-400" id="resultTotalQuestions">/ 8 題</span>
           <span class="ml-2 text-sm font-bold px-2.5 py-1 rounded-lg bg-blue-100 text-ikea-blue" id="resultPercent">100 分</span>
         </div>
 
@@ -469,7 +597,7 @@
         </p>
 
         <div id="resultActionButtons" class="flex flex-wrap items-center justify-center gap-3">
-          <!-- 依據是否滿分 8/8 動態渲染按鈕 -->
+          <!-- 依據是否滿分動態渲染按鈕 -->
         </div>
       </div>
 
@@ -541,14 +669,14 @@
           <div class="text-[11px] text-gray-400 mt-1">總資料庫筆數：<span id="kpiAllCount">0</span></div>
         </div>
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
-          <div class="text-xs font-semibold text-gray-500 mb-1">平均得分（滿分 8 分）</div>
-          <div class="text-2xl sm:text-3xl font-black text-gray-900" id="kpiAvgScore">0.0</div>
-          <div class="text-[11px] text-gray-400 mt-1">平均正確率：<span id="kpiAvgPercent">0%</span></div>
+          <div class="text-xs font-semibold text-gray-500 mb-1">平均分數（滿分 100 分）</div>
+          <div class="text-2xl sm:text-3xl font-black text-gray-900" id="kpiAvgScore">0 分</div>
+          <div class="text-[11px] text-gray-400 mt-1">平均答對率：<span id="kpiAvgPercent">0%</span></div>
         </div>
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
-          <div class="text-xs font-semibold text-gray-500 mb-1">滿分通過率（8/8分）</div>
+          <div class="text-xs font-semibold text-gray-500 mb-1">滿分通過率（100 分）</div>
           <div class="text-2xl sm:text-3xl font-black text-emerald-600" id="kpiPassRate">0%</div>
-          <div class="text-[11px] text-gray-400 mt-1">滿分人數：<span id="kpiPassCount">0</span> 人</div>
+          <div class="text-[11px] text-gray-400 mt-1">滿分通過人次：<span id="kpiPassCount">0</span> 筆</div>
         </div>
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
           <div class="text-xs font-semibold text-gray-500 mb-1">各單位受測分布</div>
@@ -560,7 +688,15 @@
 
       <!-- 搜尋與篩選條件列 -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 mb-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">訓練課程</label>
+            <select id="filterCourse" onchange="renderAdminTable()" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
+              <option value="ALL">全部課程</option>
+              <option value="ASC & MSC 永續海產">ASC & MSC 永續海產</option>
+              <option value="高風險設備安全訓練">高風險設備安全訓練</option>
+            </select>
+          </div>
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">關鍵字（員編 / 姓名）</label>
             <input type="text" id="filterKeyword" oninput="renderAdminTable()" placeholder="輸入員編或姓名搜尋..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
@@ -587,7 +723,7 @@
             <label class="block text-xs font-bold text-gray-600 mb-1">成績狀態（須全對 100 分）</label>
             <select id="filterStatus" onchange="renderAdminTable()" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
               <option value="ALL">全部狀態</option>
-              <option value="PASS">通過（滿分 8/8）</option>
+              <option value="PASS">通過（滿分 100 分）</option>
               <option value="RETRY">未通過（需重考）</option>
             </select>
           </div>
@@ -610,6 +746,7 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-600 uppercase">
+                <th class="py-3.5 px-4">訓練課程</th>
                 <th class="py-3.5 px-4">考試日期</th>
                 <th class="py-3.5 px-4">員編 Staff ID</th>
                 <th class="py-3.5 px-4">姓名 Name</th>
@@ -651,7 +788,7 @@
     // =========================================================
     // 【重要設定區】部署好 Google Apps Script 後，請將網址貼在下方引號內
     // =========================================================
-    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxkQSNDVc2rwmNiu4htoEKDX9tItd_9c-PTUHRz6YnpDugrmSinRMBVae3pzTk2jBvjNw/exec';
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwMhjVnZekQnJOLvC7Cf7_JE9BI366RJ7oklCVET88VlirIP9QoeRTbmD_i4xdy9kLC5w/exec';
 
     const GAS_URL_STORAGE_KEY = 'ikea_asc_msc_gas_url_v1';
     const LOCAL_KEY = 'ikea_asc_msc_exam_records_v1';
@@ -662,116 +799,373 @@
     let allRecordsCache = [];
     let confirmCallback = null;
 
-    // 8 題完整標準題庫（依據官方簡報與標準答案）
-    const QUIZ_QUESTIONS = [
-      {
-        id: 1,
-        question: '1. 為什麼我們要販售經過認證的海鮮？（Which of the following is why we sell certified seafood?）',
-        options: [
-          '因為顧客覺得有藍色的標誌比較好看且價格比較便宜',
-          '為了創造一個重視永續發展、資訊清楚透明、以及可追溯的食物供應鏈，同時維持生態系統的結構、生產力、功能和多樣性',
-          '因為政府規定所有餐廳都只能販售進口海鮮',
-          '為了減少廚房人員清洗食材的時間'
-        ],
-        correctIndex: 1,
-        explanation: 'IKEA 販售 ASC/MSC 認證海鮮的核心目的，是為了建立永續發展、資訊清楚透明且可追溯的供應鏈，並維持海洋與水產養殖生態系統的結構、生產力、功能與多樣性。'
+    // 雙課程設定與完整標準題庫
+    const COURSES = {
+      ASC_MSC: {
+        code: 'ASC_MSC',
+        name: 'ASC & MSC 永續海產',
+        fullTitle: 'ASC & MSC 永續海產管理｜線上精華講義',
+        questions: [
+          {
+            id: 1,
+            question: '1. 為什麼我們要販售經過認證的海鮮？（Which of the following is why we sell certified seafood?）',
+            options: [
+              '因為顧客覺得有藍色的標誌比較好看且價格比較便宜',
+              '為了創造一個重視永續發展、資訊清楚透明、以及可追溯的食物供應鏈，同時維持生態系統的結構、生產力、功能和多樣性',
+              '因為政府規定所有餐廳都只能販售進口海鮮',
+              '為了減少廚房人員清洗食材的時間'
+            ],
+            correctIndex: 1,
+            explanation: 'IKEA 販售 ASC/MSC 認證海鮮的核心目的，是為了建立永續發展、資訊清楚透明且可追溯的供應鏈，並維持海洋與水產養殖生態系統的結構、生產力、功能與多樣性。'
+          },
+          {
+            id: 2,
+            question: '2. ASC 和 MSC 認證分別代表什麼意思？',
+            options: [
+              'ASC 代表野生海域捕撈；MSC 代表負責任水產養殖',
+              'ASC 和 MSC 都是針對有機蔬菜的認證標章',
+              'ASC（水產養殖管理委員會）代表負責任養殖的海鮮（如鮭魚）；MSC（海洋管理委員會）代表野生海域捕撈的海鮮（如鯡魚、鱈魚、冷水蝦）',
+              'ASC 代表冷凍海鮮；MSC 代表冷藏海鮮'
+            ],
+            correctIndex: 2,
+            explanation: 'ASC（Aquaculture Stewardship Council）管理負責任水產養殖場（如鮭魚）；MSC（Marine Stewardship Council）管理永續野生捕撈漁業（如鯡魚、鱈魚、冷水蝦）。'
+          },
+          {
+            id: 3,
+            question: '3. 當進貨驗收時，發現出貨單上註明為 ASC 認證產品，但「外包裝並無標示認證」時，應該如何處理？',
+            options: [
+              '只要出貨單有寫就沒關係，直接正常入庫並貼上 ASC 標章販售',
+              '自行拿簽字筆在外箱寫上 ASC 字樣後繼續使用',
+              '立即聯絡 ASC 和 MSC 負責單位通報這個狀況，並尋求接下來該如何處置',
+              '直接把整批貨丟進廚餘桶，不需要通知任何人'
+            ],
+            correctIndex: 2,
+            explanation: '若出貨單與外包裝標示不符（無認證標示），絕不可擅自當作認證品販售，必須立即聯絡 ASC 和 MSC 負責單位通報異常並依指示處置（須於 24 小時內通報總公司 SO）。'
+          },
+          {
+            id: 4,
+            question: '4. 當收到大批 MSC 認證海鮮，但 MSC 儲藏空間已滿，而旁邊的 ASC 儲藏空間剛好完全是空的，請問該怎麼做？',
+            options: [
+              '先暫時放進空的 ASC 儲藏空間，等有空位再搬回來',
+              '必須在 MSC 儲藏空間騰出位子存放，不可放入 ASC 儲藏區，避免混淆風險',
+              '把外箱拆掉全部倒進同一個保鮮盒節省空間',
+              '直接放在常溫走道上等到要烹調時再拿'
+            ],
+            correctIndex: 1,
+            explanation: 'ASC 與 MSC 產品必須嚴格分區存放並清楚標示。即使 ASC 儲藏空間是空的，也必須在 MSC 儲藏空間騰出位子存放，絕不可混放或借放。'
+          },
+          {
+            id: 5,
+            question: '5. 餐廳準備推出一道「新的海鮮料理」並正式對外售出前，必須先確認什麼事項？',
+            options: [
+              '只要菜單照片拍得漂亮就可以先開賣，認證文件下個月再補',
+              '必須先確保海鮮是來自 ASC/MSC 認證的供應商，並且 ASC/MSC 標誌是被允許使用的',
+              '只要問一下廠商口頭說有認證就可以直接掛上 Logo',
+              '先賣給員工試吃一週沒問題就可以掛上認證標誌'
+            ],
+            correctIndex: 1,
+            explanation: '任何新海鮮料理售出前，都必須先確認原料來自合格 ASC/MSC 認證供應商，且該品項的 ASC/MSC 標誌已取得正式使用授權。'
+          },
+          {
+            id: 6,
+            question: '6. 當第三方認證機構（Ecocert）或內部稽核員到店要求查核海鮮採購與追溯紀錄時，同仁應該怎麼做？',
+            options: [
+              '請稽核員下個月再來，因為資料都鎖在主管抽屜裡',
+              '明確告知歸檔的位置並提供相關的紙本記錄（如 PO 單、進貨單、驗收與追溯紀錄表）',
+              '隨便拿一張其他食材的進貨單給稽核員看',
+              '告訴稽核員所有紀錄超過 1 個月就已經銷毀了'
+            ],
+            correctIndex: 1,
+            explanation: '面對 Ecocert 或內部稽核時，同仁應明確告知文件歸檔位置並提供完整紙本/電子紀錄，且所有相關文件紀錄皆須妥善保存至少 5 年。'
+          },
+          {
+            id: 7,
+            question: '7. 如果在備料或儲存過程中，不小心將 ASC 與 MSC 海鮮搞混在一起了，該如何處理？',
+            options: [
+              '因為兩者都是永續認證海鮮，直接一起烹調賣給顧客沒關係',
+              '偷偷把標籤撕掉當作一般海鮮賣掉，不要讓主管知道',
+              '必須立刻告知 ASC 和 MSC 負責單位通報異常，並依規定將混用之不合格品進行報廢處理',
+              '用水沖洗乾淨後重新分裝回原本的盒子即可'
+            ],
+            correctIndex: 2,
+            explanation: 'ASC（養殖）與 MSC（野生）屬於不同認證體系，一旦不慎混用即喪失可追溯性，絕不可隱瞞，必須立刻通報 ASC 和 MSC 負責單位並依程序處置報廢。'
+          },
+          {
+            id: 8,
+            question: '8. 關於單日收貨批數的規定，若同一天內有多批 ASC 認證產品送達，且出貨單皆能清楚證明為 ASC 認證產品，請問我們一天可以收幾批？',
+            options: [
+              '一天嚴格限制只能收 1 批，第 2 批必須拒收',
+              '只要出貨單能清楚證明為 ASC 認證產品，我們一天可以收一批以上（多批）的 ASC 認證產品',
+              '只有週一到週五可以收多批，假日只能收 1 批',
+              '必須先打電話給瑞典總部核准才能收第 2 批'
+            ],
+            correctIndex: 1,
+            explanation: '只要每一批的出貨單都能清楚證明為 ASC 認證產品，且驗收溫度與包裝標示皆符合規範，一天可以收一批以上（多批）的 ASC 認證產品。'
+          }
+        ]
       },
-      {
-        id: 2,
-        question: '2. ASC 和 MSC 認證分別代表什麼意思？',
-        options: [
-          'ASC 代表野生海域捕撈；MSC 代表負責任水產養殖',
-          'ASC 和 MSC 都是針對有機蔬菜的認證標章',
-          'ASC（水產養殖管理委員會）代表負責任養殖的海鮮（如鮭魚）；MSC（海洋管理委員會）代表野生海域捕撈的海鮮（如鯡魚、鱈魚、冷水蝦）',
-          'ASC 代表冷凍海鮮；MSC 代表冷藏海鮮'
-        ],
-        correctIndex: 2,
-        explanation: 'ASC（Aquaculture Stewardship Council）管理負責任水產養殖場（如鮭魚）；MSC（Marine Stewardship Council）管理永續野生捕撈漁業（如鯡魚、鱈魚、冷水蝦）。'
-      },
-      {
-        id: 3,
-        question: '3. 當進貨驗收時，發現出貨單上註明為 ASC 認證產品，但「外包裝並無標示認證」時，應該如何處理？',
-        options: [
-          '只要出貨單有寫就沒關係，直接正常入庫並貼上 ASC 標章販售',
-          '自行拿簽字筆在外箱寫上 ASC 字樣後繼續使用',
-          '立即聯絡 ASC 和 MSC 負責單位通報這個狀況，並尋求接下來該如何處置',
-          '直接把整批貨丟進廚餘桶，不需要通知任何人'
-        ],
-        correctIndex: 2,
-        explanation: '若出貨單與外包裝標示不符（無認證標示），絕不可擅自當作認證品販售，必須立即聯絡 ASC 和 MSC 負責單位通報異常並依指示處置（須於 24 小時內通報總公司 SO）。'
-      },
-      {
-        id: 4,
-        question: '4. 當收到大批 MSC 認證海鮮，但 MSC 儲藏空間已滿，而旁邊的 ASC 儲藏空間剛好完全是空的，請問該怎麼做？',
-        options: [
-          '先暫時放進空的 ASC 儲藏空間，等有空位再搬回來',
-          '必須在 MSC 儲藏空間騰出位子存放，不可放入 ASC 儲藏區，避免混淆風險',
-          '把外箱拆掉全部倒進同一個保鮮盒節省空間',
-          '直接放在常溫走道上等到要烹調時再拿'
-        ],
-        correctIndex: 1,
-        explanation: 'ASC 與 MSC 產品必須嚴格分區存放並清楚標示。即使 ASC 儲藏空間是空的，也必須在 MSC 儲藏空間騰出位子存放，絕不可混放或借放。'
-      },
-      {
-        id: 5,
-        question: '5. 餐廳準備推出一道「新的海鮮料理」並正式對外售出前，必須先確認什麼事項？',
-        options: [
-          '只要菜單照片拍得漂亮就可以先開賣，認證文件下個月再補',
-          '必須先確保海鮮是來自 ASC/MSC 認證的供應商，並且 ASC/MSC 標誌是被允許使用的',
-          '只要問一下廠商口頭說有認證就可以直接掛上 Logo',
-          '先賣給員工試吃一週沒問題就可以掛上認證標誌'
-        ],
-        correctIndex: 1,
-        explanation: '任何新海鮮料理售出前，都必須先確認原料來自合格 ASC/MSC 認證供應商，且該品項的 ASC/MSC 標誌已取得正式使用授權。'
-      },
-      {
-        id: 6,
-        question: '6. 當第三方認證機構（Ecocert）或內部稽核員到店要求查核海鮮採購與追溯紀錄時，同仁應該怎麼做？',
-        options: [
-          '請稽核員下個月再來，因為資料都鎖在主管抽屜裡',
-          '明確告知歸檔的位置並提供相關的紙本記錄（如 PO 單、進貨單、驗收與追溯紀錄表）',
-          '隨便拿一張其他食材的進貨單給稽核員看',
-          '告訴稽核員所有紀錄超過 1 個月就已經銷毀了'
-        ],
-        correctIndex: 1,
-        explanation: '面對 Ecocert 或內部稽核時，同仁應明確告知文件歸檔位置並提供完整紙本/電子紀錄，且所有相關文件紀錄皆須妥善保存至少 5 年。'
-      },
-      {
-        id: 7,
-        question: '7. 如果在備料或儲存過程中，不小心將 ASC 與 MSC 海鮮搞混在一起了，該如何處理？',
-        options: [
-          '因為兩者都是永續認證海鮮，直接一起烹調賣給顧客沒關係',
-          '偷偷把標籤撕掉當作一般海鮮賣掉，不要讓主管知道',
-          '必須立刻告知 ASC 和 MSC 負責單位通報異常，並依規定將混用之不合格品進行報廢處理',
-          '用水沖洗乾淨後重新分裝回原本的盒子即可'
-        ],
-        correctIndex: 2,
-        explanation: 'ASC（養殖）與 MSC（野生）屬於不同認證體系，一旦不慎混用即喪失可追溯性，絕不可隱瞞，必須立刻通報 ASC 和 MSC 負責單位並依程序處置報廢。'
-      },
-      {
-        id: 8,
-        question: '8. 關於單日收貨批數的規定，若同一天內有多批 ASC 認證產品送達，且出貨單皆能清楚證明為 ASC 認證產品，請問我們一天可以收幾批？',
-        options: [
-          '一天嚴格限制只能收 1 批，第 2 批必須拒收',
-          '只要出貨單能清楚證明為 ASC 認證產品，我們一天可以收一批以上（多批）的 ASC 認證產品',
-          '只有週一到週五可以收多批，假日只能收 1 批',
-          '必須先打電話給瑞典總部核准才能收第 2 批'
-        ],
-        correctIndex: 1,
-        explanation: '只要每一批的出貨單都能清楚證明為 ASC 認證產品，且驗收溫度與包裝標示皆符合規範，一天可以收一批以上（多批）的 ASC 認證產品。'
+      HIGH_RISK: {
+        code: 'HIGH_RISK',
+        name: '高風險設備安全訓練',
+        fullTitle: '高風險設備操作與緊急應變｜線上精華講義',
+        questions: [
+          {
+            id: 1,
+            question: '1. 操作蒸烤箱（Combi Oven）開啟高溫爐門時，正確的防燙開門步驟為何？',
+            options: [
+              '直接用力將門一次拉到最開，快速伸手進去拿烤盤',
+              '先將門把轉至第一段微開釋放高溫蒸氣，身體避開爐門正前方，待蒸氣散去後再完全打開',
+              '請同事站在爐門正前方幫忙搧風，自己再把門打開',
+              '戴著濕抹布直接推開爐門即可'
+            ],
+            correctIndex: 1,
+            explanation: '高溫蒸烤箱內部充滿高壓熱蒸氣，必須採兩段式開門並側身站立，避免蒸氣瞬間噴出燙傷臉部與手臂。'
+          },
+          {
+            id: 2,
+            question: '2. 從蒸烤箱高層層架取出裝有熱湯汁的深烤盤時，下列何者為安全操作規範？',
+            options: [
+              '單手端盤、另一隻手拿手機看時間',
+              '用濕抹布墊著直接把高層深烤盤高舉過肩端出來',
+              '配戴乾燥厚隔熱手套，確保烤盤低於視線高度（腰部以下）平穩取出；若層架過高應使用安全踏凳或請同仁協助',
+              '先在爐腔內把湯汁倒掉一半再拿出來'
+            ],
+            correctIndex: 2,
+            explanation: '高溫湯汁深烤盤嚴禁高舉過肩或用濕布端取（濕布導熱極快會瞬間燙傷），必須使用乾燥厚隔熱手套且低於視線高度平穩端取。'
+          },
+          {
+            id: 3,
+            question: '3. 關於蒸烤箱自動清洗與清潔藥劑使用規範，下列敘述何者正確？',
+            options: [
+              '爐腔溫度在 150℃ 時直接噴灑清潔劑去油效果最好',
+              '投放清洗錠劑或操作化學清潔劑時，必須配戴防護手套與護目鏡，且不可在爐腔高溫（超過 60℃）時直接噴灑藥劑',
+              '徒手拿取清洗錠丟進爐腔後再去洗手即可',
+              '清潔劑可以與漂白水混合加強殺菌效果'
+            ],
+            correctIndex: 1,
+            explanation: '高溫爐腔噴灑清潔劑會產生劇毒與腐蝕性蒸氣，且強鹼清潔劑接觸皮膚與眼睛會造成化學灼傷，務必配戴防護具並依程序冷卻後清洗。'
+          },
+          {
+            id: 4,
+            question: '4. 操作電磁爐（Induction Cooker）時，下列哪一項行為是被嚴格禁止的？',
+            options: [
+              '使用符合規格的平底不鏽鋼感應鍋具',
+              '在電磁爐面板上放置金屬湯匙、刀具、錫箔紙或空鍋乾燒',
+              '烹調完畢後關閉電源並待面板冷卻後再擦拭',
+              '發現微晶玻璃面板有裂痕時立即貼上故障牌並報修'
+            ],
+            correctIndex: 1,
+            explanation: '電磁爐的磁場會使面板上的金屬餐具或錫箔紙瞬間發熱甚至產生電弧火花，空鍋乾燒則會導致面板破裂與火災風險。'
+          },
+          {
+            id: 5,
+            question: '5. 清潔電磁爐機身時，下列哪種做法是正確的？',
+            options: [
+              '直接拿水管對著電磁爐面板與散熱孔沖水降溫',
+              '先關閉電源並拔除插頭，待表面冷卻後以微濕抹布擦拭，嚴禁直接沖水進機體內部',
+              '面板還在發燙時直接倒冰水降溫',
+              '使用鋼刷用力刷洗玻璃面板'
+            ],
+            correctIndex: 1,
+            explanation: '直接用水沖洗電磁爐會導致內部電路板進水短路觸電，且熱面板遇冷水會因熱脹冷縮爆裂。'
+          },
+          {
+            id: 6,
+            question: '6. 推著裝滿熱食的保溫車（Banquet Cart）在廚房或走道移動時，正確姿勢為何？',
+            options: [
+              '插著電源線邊走邊滑動',
+              '為了看清楚前方，人走在前面用單手在背後「拉」著保溫車走',
+              '確認電源線已拔除掛妥、門扣已扣緊，雙手握緊推把「向前推」並注意前方路況與門檻',
+              '推車速度越快越好，避免食物冷掉'
+            ],
+            correctIndex: 2,
+            explanation: '拉著推車走容易因慣性撞傷腳後跟或無法及時煞車，務必拔除電源線、扣緊門扣並雙手向前推動。'
+          },
+          {
+            id: 7,
+            question: '7. 油炸鍋（Deep Fryer）操作時，為什麼冷凍食材下鍋前必須先抖除多餘冰霜與水分？',
+            options: [
+              '因為水遇到 170℃ 以上高溫熱油會瞬間汽化膨脹，引發劇烈油爆噴濺燙傷與火災',
+              '只是為了讓炸出來的顏色比較均勻',
+              '因為冰霜會讓油鍋變太冷而自動關機',
+              '其實不需要抖除，直接整袋倒進去最省時間'
+            ],
+            correctIndex: 0,
+            explanation: '水與高溫熱油接觸會瞬間汽化膨脹超過 1,600 倍體積，造成熱油噴濺燙傷甚至引發油鍋起火。'
+          },
+          {
+            id: 8,
+            question: '8. 萬一油炸鍋不慎起火燃燒時，第一時間絕對「不可」採取哪種滅火方式？',
+            options: [
+              '立即關閉油炸鍋電源與瓦斯來源',
+              '使用滅火毯或金屬鍋蓋從側面平推蓋住油鍋隔絕空氣',
+              '直接使用水桶或水管朝起火的油鍋潑水滅火',
+              '使用廚房專用濕式化學滅火器並啟動排油煙機消防系統'
+            ],
+            correctIndex: 2,
+            explanation: '油比水輕且互不相溶，朝油鍋潑水會使滾燙的油花四處飛濺並瞬間形成巨大火球，極度危險！'
+          },
+          {
+            id: 9,
+            question: '9. 進行油炸鍋「濾油」或「排放廢油」作業時，油溫必須冷卻至多少度以下才可執行？',
+            options: [
+              '150℃ 以下即可直接放油',
+              '100℃ 以下就可以徒手接油',
+              '必須冷卻至 50℃ 以下（安全溫度），並穿戴防燙圍裙、防護手套與護目鏡後方可作業',
+              '不需要等冷卻，剛炸完最容易流動'
+            ],
+            correctIndex: 2,
+            explanation: '熱油比熱大、黏附性高，一旦噴濺會造成嚴重深層燙傷，必須冷卻至 50℃ 以下並穿戴完整個人防護裝備（PPE）才可濾油換油。'
+          },
+          {
+            id: 10,
+            question: '10. 關於油炸鍋油位高度的維持，下列敘述何者正確？',
+            options: [
+              '油位只要淹過加熱管一點點就好，越省油越好',
+              '油位必須保持在油槽內壁標示的 MIN（最低）與 MAX（最高）刻度線之間',
+              '油倒得越滿越好，最好滿到油槽邊緣',
+              '油位高低不會影響安全'
+            ],
+            correctIndex: 1,
+            explanation: '油位低於 MIN 線會使加熱管暴露在空氣中過熱起火；高於 MAX 線則在下鍋時容易熱油溢出。'
+          },
+          {
+            id: 11,
+            question: '11. 操作四方炒鍋（Tilting Pan / Bratt Pan）傾斜鍋體倒出食物或清洗水時，應注意什麼？',
+            options: [
+              '用最快速度把鍋子轉到底，讓食物一次衝出來',
+              '確認鍋體正前方與下方無人站立、接料容器穩固，並緩慢平穩地操作傾斜手輪/按鈕',
+              '傾斜時把手伸進鍋緣扶著比較穩',
+              '在鍋內無水無油的狀態下開最大火預熱 15 分鐘'
+            ],
+            correctIndex: 1,
+            explanation: '快速傾斜會導致高溫湯汁或食物猛烈衝出噴濺燙傷操作者或周邊同仁，必須確認淨空並緩慢平穩傾倒。'
+          },
+          {
+            id: 12,
+            question: '12. 操作 Line 台（出餐保溫台）更換高溫 GN 餐盤時，正確的安全做法為何？',
+            options: [
+              '直接徒手快速捏住金屬餐盤邊緣拿起來',
+              '使用專用夾具或隔熱手套取放，並小心下方水浴槽冒出的高溫蒸氣',
+              '用濕抹布包著手指直接拿',
+              '水浴保溫台沒水了也沒關係，繼續開著乾燒保溫'
+            ],
+            correctIndex: 1,
+            explanation: 'Line 台內的金屬 GN 盤與下方水浴槽蒸氣溫度極高，徒手或用濕布拿取極易燙傷，水浴槽也須維持適當水位防止乾燒。'
+          },
+          {
+            id: 13,
+            question: '13. 關於廚房與飲料機使用的「二氧化碳（CO₂）氣瓶」存放規範，下列何者正確？',
+            options: [
+              '為了防止氣瓶倒下，全部橫躺在地上堆疊最安全',
+              '靠在牆角站立就好，不需要綁任何固定帶',
+              '無論滿瓶或空瓶，皆須直立擺放並使用安全鐵鍊或固定帶牢牢固定於牆面或專用架上',
+              '存放在緊鄰油炸鍋或蒸烤箱旁邊的溫暖角落'
+            ],
+            correctIndex: 2,
+            explanation: '高壓 CO₂ 氣瓶若未固定而傾倒撞斷瓶閥，高壓氣體噴出會使鋼瓶如飛彈般高速彈射，造成致命危險，因此必須直立並以鐵鍊/固定帶雙重固定。'
+          },
+          {
+            id: 14,
+            question: '14. 搬運二氧化碳（CO₂）氣瓶時，應採取哪種安全方式？',
+            options: [
+              '把氣瓶放倒在地上用腳滾動過去',
+              '單手抓著氣瓶頂端的調節閥直接拖行',
+              '鎖緊保護蓋並使用專用的氣瓶手推車（附固定綁帶）平穩運送',
+              '兩個人一人抬頭一人抬腳用扛的'
+            ],
+            correctIndex: 2,
+            explanation: '嚴禁抓取閥門或滾動氣瓶，必須使用專用氣瓶推車固定運送，避免撞擊瓶身與閥門。'
+          },
+          {
+            id: 15,
+            question: '15. 關於廚房清潔藥劑的分裝與使用安全，下列何者「錯誤」？',
+            options: [
+              '分裝瓶必須貼上清晰完整的中文品名與危害警告標示',
+              '為了加強清潔力，可以把含氯漂白水與酸性除垢劑混合在一起使用',
+              '絕對禁止使用飲料寶特瓶或食物容器分裝任何清潔藥劑',
+              '使用濃縮清潔劑時應依規定配戴防護手套'
+            ],
+            correctIndex: 1,
+            explanation: '含氯漂白水與酸性清潔劑混合會立即產生劇毒「氯氣」，吸入會導致呼吸道嚴重灼傷甚至致命，嚴禁混合任何清潔藥劑！'
+          },
+          {
+            id: 16,
+            question: '16. 關於廚房抹布的使用與放置規範，下列哪一項行為存在嚴重火災與食安風險？',
+            options: [
+              '依不同工作區域嚴格分色使用抹布，防止交叉污染',
+              '每日營業結束後徹底清洗、消毒並晾乾',
+              '把洗完的濕抹布直接鋪在烤箱上方、電磁爐旁或電器散熱孔上烘乾',
+              '發現破損或油膩無法洗淨的抹布立即汰換'
+            ],
+            correctIndex: 2,
+            explanation: '沾有微量油脂的抹布若放在高溫爐具旁或電器散熱孔上蓄熱，極易引發自燃火災，是廚房常見火災主因之一！'
+          },
+          {
+            id: 17,
+            question: '17. 同仁在廚房不慎被熱油或熱湯燙傷時，正確的緊急急救五步驟口訣順序為何？',
+            options: [
+              '塗、包、冰、擦、送',
+              '沖、脫、泡、蓋、送',
+              '揉、吹、貼、擠、看',
+              '抹、敷、刺、包、休'
+            ],
+            correctIndex: 1,
+            explanation: '燒燙傷標準急救五步驟為「沖、脫、泡、蓋、送」，第一時間降溫散熱是減少皮膚深層損傷的關鍵。'
+          },
+          {
+            id: 18,
+            question: '18. 執行燙傷急救第一步驟「沖」時，應該怎麼做才正確？',
+            options: [
+              '直接拿冷凍庫的冰塊緊緊按壓在燙傷水泡上',
+              '立即以流動的常溫冷水（自來水）持續沖洗傷口 15～30 分鐘降低熱度',
+              '用酒精或雙氧水大量沖洗傷口消毒',
+              '趕快塗上厚厚一層牙膏或醬油降溫'
+            ],
+            correctIndex: 1,
+            explanation: '直接冰敷會造成組織凍傷惡化；塗抹牙膏、醬油或油脂不僅無法散熱，還會導致傷口嚴重細菌感染並增加醫師清創痛苦。'
+          },
+          {
+            id: 19,
+            question: '19. 執行燙傷急救「脫」的步驟時，若發現衣物已經與燙傷皮膚緊緊黏在一起，應該怎麼辦？',
+            options: [
+              '用力一口氣把黏住的衣服撕下來，才能沖水',
+              '在冷水中小心剪開周圍未黏連的衣物，保留與皮膚黏連的部分不可強行撕扯，並立即送醫',
+              '用鑷子把黏住的布料一點一點拔掉',
+              '直接穿著濕衣服回家休息'
+            ],
+            correctIndex: 1,
+            explanation: '強行撕扯黏連衣物會連同表皮一起撕下造成大面積開放性傷口與劇痛，應保留黏連處剪開周圍衣物後交由專業醫師處理。'
+          },
+          {
+            id: 20,
+            question: '20. 當廚房設備突然發生冒煙、電線火花或異常異味時，現場同仁第一時間應如何處置？',
+            options: [
+              '繼續把手上這批食材煮完再通知主管',
+              '自己拿螺絲起子拆開設備外殼檢查電路',
+              '立即按下設備緊急停止按鈕（Emergency Stop）或切斷電源/氣源，疏散周邊人員並立即通報值班主管',
+              '假裝沒看到，等下一個班別的人來處理'
+            ],
+            correctIndex: 2,
+            explanation: '發現設備冒煙或電氣異常時，切斷電源/氣源、確保人員安全並第一時間通報值班主管與維護團隊，是防止災害擴大的最高原則。'
+          }
+        ]
       }
-    ];
+    };
 
     // 取得目前生效的 GAS 網址
     function getGasUrl() {
       const saved = localStorage.getItem(GAS_URL_STORAGE_KEY);
-      return (saved && saved.trim()) ? saved.trim() : DEFAULT_GAS_WEB_APP_URL;
+      if (saved !== null && saved.trim() !== '') {
+        return saved.trim();
+      }
+      return DEFAULT_GAS_WEB_APP_URL.trim();
     }
 
-    // 頁面初始化
-    window.addEventListener('DOMContentLoaded', () => {
+    // 頁面載入初始化
+    document.addEventListener('DOMContentLoaded', () => {
       try {
-        // 自動填入今日日期 (YYYY-MM-DD)
+        // 自動填入今日日期
         const today = new Date();
         const yyyy = today.getFullYear();
         const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -781,7 +1175,7 @@
           dateInput.value = `${yyyy}-${mm}-${dd}`;
         }
 
-        // 填入後台 GAS 網址設定框
+        // 填入後台 GAS 網址設定欄
         const gasInput = document.getElementById('inputGasUrl');
         if (gasInput) {
           gasInput.value = getGasUrl();
@@ -789,11 +1183,23 @@
 
         // 檢查雲端連線狀態並預載資料
         updateStorageBadge();
+        updateLoginPassRuleHint();
         loadRecordsFromStorage(true);
       } catch (err) {
         console.error('初始化錯誤:', err);
       }
     });
+
+    // 動態更新登入頁通過標準提示
+    function updateLoginPassRuleHint() {
+      const selected = document.querySelector('input[name="courseSelect"]:checked')?.value || 'ASC_MSC';
+      const course = COURSES[selected] || COURSES.ASC_MSC;
+      const totalQ = course.questions.length;
+      const ruleText = document.getElementById('loginPassRuleText');
+      if (ruleText) {
+        ruleText.innerHTML = `<span class="font-bold">通過標準：</span>必須<strong>全對（${totalQ}/${totalQ} 題，100 分）</strong>才算通過；未達滿分須重新閱讀講義並再次測驗。`;
+      }
+    }
 
     // 更新頂部連線狀態標籤
     function updateStorageBadge() {
@@ -888,6 +1294,8 @@
     async function handleStaffLogin(event) {
       if (event) event.preventDefault();
 
+      const courseCode = document.querySelector('input[name="courseSelect"]:checked')?.value || 'ASC_MSC';
+      const course = COURSES[courseCode] || COURSES.ASC_MSC;
       const examDate = document.getElementById('inputExamDate').value.trim();
       const staffId = document.getElementById('inputStaffId').value.trim();
       const staffName = document.getElementById('inputStaffName').value.trim();
@@ -914,20 +1322,36 @@
         return;
       }
 
-      currentUser = { examDate, staffId, staffName, section };
+      currentUser = { courseCode, courseName: course.name, examDate, staffId, staffName, section };
 
-      // 計算該員編歷史作答次數
-      const pastRecords = allRecordsCache.filter(r => String(r.staffId).trim() === staffId);
+      // 計算該員編在此課程的歷史作答次數
+      const pastRecords = allRecordsCache.filter(r =>
+        String(r.staffId).trim() === staffId &&
+        ((r.courseName || 'ASC & MSC 永續海產') === course.name)
+      );
       currentAttemptCount = pastRecords.length + 1;
 
-      // 更新講義頁頂部資訊
+      // 更新講義頁頂部資訊與顯示對應課程講義
+      const totalQ = course.questions.length;
+      document.getElementById('studyBadgeCourse').textContent = course.name;
       document.getElementById('studyBadgeSection').textContent = section;
       document.getElementById('studyBadgeName').textContent = staffName;
       document.getElementById('studyBadgeId').textContent = staffId;
       document.getElementById('studyBadgeDate').textContent = examDate;
+      document.getElementById('studyMainTitle').textContent = course.fullTitle;
+      document.getElementById('studySubDesc').innerHTML = `請詳閱以下核心規範，閱讀完畢後點擊按鈕開始測驗。<span class="font-bold text-amber-800">（通過標準：必須全對 ${totalQ}/${totalQ} 題、100 分才算通過；未達滿分須重新閱讀講義並再次測驗）</span>`;
+      document.getElementById('studyBottomRuleText').innerHTML = `通過標準：必須<strong>全對（${totalQ}/${totalQ} 題，100 分）</strong>才算通過；未達滿分須重新閱讀講義並再次測驗。`;
+
+      if (courseCode === 'HIGH_RISK') {
+        document.getElementById('studyContentAscMsc').classList.add('hidden');
+        document.getElementById('studyContentHighRisk').classList.remove('hidden');
+      } else {
+        document.getElementById('studyContentHighRisk').classList.add('hidden');
+        document.getElementById('studyContentAscMsc').classList.remove('hidden');
+      }
 
       switchView('viewStudy');
-      showToast(`歡迎 ${staffName}！請先詳閱線上講義，再開始測驗。`, 'success');
+      showToast(`歡迎 ${staffName}！已進入「${course.name}」線上講義。`, 'success');
     }
 
     // =========================================================
@@ -938,9 +1362,16 @@
         switchView('viewLogin');
         return;
       }
+      const course = COURSES[currentUser.courseCode] || COURSES.ASC_MSC;
+      const totalQ = course.questions.length;
+
+      document.getElementById('quizCourseBadge').textContent = course.name;
       document.getElementById('quizUserInfo').textContent = `作答人員：${currentUser.staffName}（員編：${currentUser.staffId}｜${currentUser.section}）`;
       document.getElementById('quizAttemptBadge').textContent = `第 ${currentAttemptCount} 次作答`;
-      renderQuizQuestions();
+      document.getElementById('quizPassRuleBanner').textContent = `通過標準：必須全對（${totalQ}/${totalQ} 題，100 分）才算通過；未達滿分須重新閱讀講義並再次測驗。`;
+      document.getElementById('quizSubmitHint').textContent = `請確認 ${totalQ} 題皆已作答完畢再提交試卷。`;
+
+      renderQuizQuestions(course.questions);
       switchView('viewQuiz');
     }
 
@@ -948,10 +1379,10 @@
       switchView('viewStudy');
     }
 
-    function renderQuizQuestions() {
+    function renderQuizQuestions(questions) {
       const container = document.getElementById('questionsContainer');
       const labels = ['A', 'B', 'C', 'D'];
-      container.innerHTML = QUIZ_QUESTIONS.map((q, qIdx) => {
+      container.innerHTML = questions.map((q) => {
         const optionsHtml = q.options.map((opt, optIdx) => `
           <label class="cursor-pointer block border-2 border-gray-200 rounded-xl p-3.5 sm:p-4 hover:border-ikea-blue hover:bg-ikea-lightBlue/30 transition has-[:checked]:border-ikea-blue has-[:checked]:bg-ikea-lightBlue">
             <div class="flex items-start gap-3">
@@ -973,16 +1404,20 @@
     }
 
     // =========================================================
-    // 3. 提交測驗與評分邏輯（嚴格全對 8/8 才通過）
+    // 3. 提交測驗與評分邏輯（嚴格全對才通過）
     // =========================================================
     async function submitQuiz(event) {
       if (event) event.preventDefault();
       if (!currentUser) return;
 
+      const course = COURSES[currentUser.courseCode] || COURSES.ASC_MSC;
+      const questions = course.questions;
+      const totalScore = questions.length;
+
       const userAnswers = [];
       let firstUnanswered = null;
 
-      for (const q of QUIZ_QUESTIONS) {
+      for (const q of questions) {
         const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
         if (!selected) {
           if (!firstUnanswered) firstUnanswered = q.id;
@@ -993,7 +1428,7 @@
       }
 
       if (firstUnanswered !== null) {
-        showToast(`第 ${firstUnanswered} 題尚未作答，請完成所有 8 題後再提交！`, 'error');
+        showToast(`第 ${firstUnanswered} 題尚未作答，請完成所有 ${totalScore} 題後再提交！`, 'error');
         const card = document.getElementById(`qCard_${firstUnanswered}`);
         if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
@@ -1007,7 +1442,7 @@
       // 計分
       let score = 0;
       const wrongList = [];
-      QUIZ_QUESTIONS.forEach((q, idx) => {
+      questions.forEach((q, idx) => {
         if (userAnswers[idx] === q.correctIndex) {
           score++;
         } else {
@@ -1015,7 +1450,6 @@
         }
       });
 
-      const totalScore = QUIZ_QUESTIONS.length;
       const percent = Math.round((score / totalScore) * 100);
       const isPassed = (score === totalScore);
       const statusText = isPassed ? '通過 (滿分)' : '未通過 (需重考)';
@@ -1026,6 +1460,7 @@
 
       const record = {
         id: 'LOC_' + Date.now(),
+        courseName: course.name,
         examDate: currentUser.examDate,
         submittedAt,
         staffId: currentUser.staffId,
@@ -1046,12 +1481,12 @@
       btnText.textContent = '提交測驗並查看成績';
 
       // 渲染結果頁
-      renderResultView(record, userAnswers, isPassed, savedToCloud);
+      renderResultView(record, questions, userAnswers, isPassed, savedToCloud);
       currentAttemptCount++;
       switchView('viewResult');
     }
 
-    function renderResultView(record, userAnswers, isPassed, savedToCloud) {
+    function renderResultView(record, questions, userAnswers, isPassed, savedToCloud) {
       const badge = document.getElementById('resultBadge');
       const title = document.getElementById('resultTitle');
       const warningBanner = document.getElementById('resultWarningBanner');
@@ -1060,7 +1495,7 @@
       if (isPassed) {
         badge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-extrabold mb-4 bg-emerald-100 text-emerald-800';
         badge.textContent = '🎉 恭喜全對通過測驗！';
-        title.textContent = '太棒了！您已通過 ASC & MSC 訓練測驗';
+        title.textContent = `太棒了！您已通過「${record.courseName}」測驗`;
         warningBanner.classList.add('hidden');
         actions.innerHTML = `
           <button onclick="switchView('viewLogin')" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-6 py-3 rounded-xl shadow-sm transition">
@@ -1071,6 +1506,7 @@
         badge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-extrabold mb-4 bg-red-100 text-red-800';
         badge.textContent = '⚠️ 未達滿分標準';
         title.textContent = '差一點就通過了！請檢視解析後重新測驗';
+        warningBanner.textContent = `未達滿分（須全對 ${record.totalScore}/${record.totalScore} 題才算通過），請檢視錯題解析並重新測驗`;
         warningBanner.classList.remove('hidden');
         actions.innerHTML = `
           <button onclick="switchView('viewStudy')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition">
@@ -1082,8 +1518,9 @@
         `;
       }
 
-      document.getElementById('resultMeta').textContent = `考試日期：${record.examDate} ｜ 員編：${record.staffId} ｜ 姓名：${record.staffName} ｜ 單位：${record.section}（第 ${record.attempt} 次作答）`;
+      document.getElementById('resultMeta').textContent = `課程：${record.courseName} ｜ 考試日期：${record.examDate} ｜ 員編：${record.staffId} ｜ 姓名：${record.staffName} ｜ 單位：${record.section}（第 ${record.attempt} 次作答）`;
       document.getElementById('resultScore').textContent = record.score;
+      document.getElementById('resultTotalQuestions').textContent = `/ ${record.totalScore} 題`;
       document.getElementById('resultPercent').textContent = `${record.percent} 分`;
 
       const saveStatusEl = document.getElementById('resultSaveStatus');
@@ -1094,7 +1531,7 @@
       // 逐題解析
       const labels = ['A', 'B', 'C', 'D'];
       const reviewContainer = document.getElementById('resultReviewContainer');
-      reviewContainer.innerHTML = QUIZ_QUESTIONS.map((q, idx) => {
+      reviewContainer.innerHTML = questions.map((q, idx) => {
         const userAns = userAnswers[idx];
         const isCorrect = (userAns === q.correctIndex);
         const optionsHtml = q.options.map((opt, oIdx) => {
@@ -1233,6 +1670,7 @@
 
     // 篩選資料
     function getFilteredRecords() {
+      const courseFilter = document.getElementById('filterCourse')?.value || 'ALL';
       const kw = (document.getElementById('filterKeyword')?.value || '').trim().toLowerCase();
       const sec = document.getElementById('filterSection')?.value || 'ALL';
       const dStart = document.getElementById('filterDateStart')?.value || '';
@@ -1240,6 +1678,8 @@
       const status = document.getElementById('filterStatus')?.value || 'ALL';
 
       return allRecordsCache.filter(r => {
+        const recCourse = r.courseName || 'ASC & MSC 永續海產';
+        if (courseFilter !== 'ALL' && recCourse !== courseFilter) return false;
         if (kw) {
           const matchId = String(r.staffId || '').toLowerCase().includes(kw);
           const matchName = String(r.staffName || '').toLowerCase().includes(kw);
@@ -1264,13 +1704,12 @@
       document.getElementById('kpiAllCount').textContent = allRecordsCache.length;
 
       if (filtered.length > 0) {
-        const sumScore = filtered.reduce((acc, r) => acc + (Number(r.score) || 0), 0);
-        const avgScore = (sumScore / filtered.length).toFixed(1);
-        const avgPercent = Math.round((sumScore / (filtered.length * 8)) * 100);
+        const sumPercent = filtered.reduce((acc, r) => acc + (Number(r.percent) || 0), 0);
+        const avgPercent = Math.round(sumPercent / filtered.length);
         const passCount = filtered.filter(r => Number(r.score) === Number(r.totalScore || 8)).length;
         const passRate = Math.round((passCount / filtered.length) * 100);
 
-        document.getElementById('kpiAvgScore').textContent = avgScore;
+        document.getElementById('kpiAvgScore').textContent = `${avgPercent} 分`;
         document.getElementById('kpiAvgPercent').textContent = `${avgPercent}%`;
         document.getElementById('kpiPassRate').textContent = `${passRate}%`;
         document.getElementById('kpiPassCount').textContent = passCount;
@@ -1282,10 +1721,10 @@
           secMap[s] = (secMap[s] || 0) + 1;
         });
         document.getElementById('kpiSectionBreakdown').innerHTML = Object.entries(secMap)
-          .map(([k, v]) => `<div class="flex justify-between"><span>${k}</span><span class="font-bold text-ikea-blue">${v} 人</span></div>`)
+          .map(([k, v]) => `<div class="flex justify-between"><span>${k}</span><span class="font-bold text-ikea-blue">${v} 筆</span></div>`)
           .join('');
       } else {
-        document.getElementById('kpiAvgScore').textContent = '0.0';
+        document.getElementById('kpiAvgScore').textContent = '0 分';
         document.getElementById('kpiAvgPercent').textContent = '0%';
         document.getElementById('kpiPassRate').textContent = '0%';
         document.getElementById('kpiPassCount').textContent = '0';
@@ -1307,19 +1746,25 @@
 
       // 電腦版表格列
       tbody.innerHTML = filtered.map(r => {
-        const isPass = (Number(r.score) === Number(r.totalScore || 8));
+        const totalQ = Number(r.totalScore || 8);
+        const isPass = (Number(r.score) === totalQ);
+        const recCourse = r.courseName || 'ASC & MSC 永續海產';
+        const courseBadge = recCourse.includes('高風險')
+          ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900">高風險設備</span>'
+          : '<span class="px-2 py-0.5 rounded text-xs font-bold bg-teal-100 text-teal-900">ASC & MSC</span>';
         const badgeHtml = isPass
           ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">通過 (滿分)</span>'
           : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">未通過 (需重考)</span>';
 
         return `
           <tr class="hover:bg-gray-50 transition">
+            <td class="py-3.5 px-4">${courseBadge}</td>
             <td class="py-3.5 px-4 font-medium text-gray-900">${r.examDate}</td>
             <td class="py-3.5 px-4 font-mono text-gray-700">${r.staffId}</td>
             <td class="py-3.5 px-4 font-bold text-gray-900">${r.staffName}</td>
             <td class="py-3.5 px-4 text-gray-600">${r.section}</td>
             <td class="py-3.5 px-4 text-gray-600">第 ${r.attempt || 1} 次</td>
-            <td class="py-3.5 px-4 font-black ${isPass ? 'text-emerald-600' : 'text-red-600'}">${r.score} / ${r.totalScore || 8} (${r.percent}分)</td>
+            <td class="py-3.5 px-4 font-black ${isPass ? 'text-emerald-600' : 'text-red-600'}">${r.score} / ${totalQ} (${r.percent}分)</td>
             <td class="py-3.5 px-4">${badgeHtml}</td>
             <td class="py-3.5 px-4 text-xs text-gray-500">${r.wrongQuestions || '無'}</td>
             <td class="py-3.5 px-4 text-right">
@@ -1331,22 +1776,25 @@
 
       // 手機版卡片
       mobileCards.innerHTML = filtered.map(r => {
-        const isPass = (Number(r.score) === Number(r.totalScore || 8));
+        const totalQ = Number(r.totalScore || 8);
+        const isPass = (Number(r.score) === totalQ);
+        const recCourse = r.courseName || 'ASC & MSC 永續海產';
         return `
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-gray-900">${r.staffName} <span class="text-xs font-normal text-gray-500">(${r.staffId})</span></span>
+              <span class="text-xs font-bold text-ikea-blue bg-ikea-lightBlue px-2 py-0.5 rounded">${recCourse}</span>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isPass ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
                 ${isPass ? '通過' : '需重考'}
               </span>
             </div>
+            <div class="font-bold text-gray-900">${r.staffName} <span class="text-xs font-normal text-gray-500">(${r.staffId})</span></div>
             <div class="text-xs text-gray-600 flex flex-wrap gap-x-4 gap-y-1">
               <span>單位：${r.section}</span>
               <span>日期：${r.examDate}</span>
               <span>第 ${r.attempt || 1} 次作答</span>
             </div>
             <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
-              <span class="font-bold ${isPass ? 'text-emerald-600' : 'text-red-600'}">得分：${r.score}/${r.totalScore || 8} (${r.percent}分)</span>
+              <span class="font-bold ${isPass ? 'text-emerald-600' : 'text-red-600'}">得分：${r.score}/${totalQ} (${r.percent}分)</span>
               <button onclick="deleteSingleRecord('${r.id}')" class="text-red-600 font-semibold">刪除紀錄</button>
             </div>
           </div>
@@ -1355,6 +1803,7 @@
     }
 
     function resetAdminFilters() {
+      document.getElementById('filterCourse').value = 'ALL';
       document.getElementById('filterKeyword').value = '';
       document.getElementById('filterSection').value = 'ALL';
       document.getElementById('filterDateStart').value = '';
@@ -1411,16 +1860,16 @@
     async function seedDemoData() {
       const today = document.getElementById('inputExamDate')?.value || '2026-12-12';
       const demos = [
-        { examDate: today, submittedAt: `${today} 10:15:00`, staffId: '100231', staffName: '陳雅婷 / Tina Chen', section: '內場 Kitchen', attempt: 1, score: 8, totalScore: 8, percent: 100, status: '通過 (滿分)', wrongQuestions: '無' },
-        { examDate: today, submittedAt: `${today} 11:02:00`, staffId: '100458', staffName: '林志豪 / Howard Lin', section: '外場 Restaurant', attempt: 1, score: 7, totalScore: 8, percent: 88, status: '未通過 (需重考)', wrongQuestions: '第4題' },
-        { examDate: today, submittedAt: `${today} 11:10:00`, staffId: '100458', staffName: '林志豪 / Howard Lin', section: '外場 Restaurant', attempt: 2, score: 8, totalScore: 8, percent: 100, status: '通過 (滿分)', wrongQuestions: '無' }
+        { courseName: 'ASC & MSC 永續海產', examDate: today, submittedAt: `${today} 10:15:00`, staffId: '100231', staffName: '陳雅婷 / Tina Chen', section: '內場 Kitchen', attempt: 1, score: 8, totalScore: 8, percent: 100, status: '通過 (滿分)', wrongQuestions: '無' },
+        { courseName: '高風險設備安全訓練', examDate: today, submittedAt: `${today} 11:02:00`, staffId: '100458', staffName: '林志豪 / Howard Lin', section: '內場 Kitchen', attempt: 1, score: 19, totalScore: 20, percent: 95, status: '未通過 (需重考)', wrongQuestions: '第9題' },
+        { courseName: '高風險設備安全訓練', examDate: today, submittedAt: `${today} 11:12:00`, staffId: '100458', staffName: '林志豪 / Howard Lin', section: '內場 Kitchen', attempt: 2, score: 20, totalScore: 20, percent: 100, status: '通過 (滿分)', wrongQuestions: '無' }
       ];
       for (const d of demos) {
         d.id = 'DEMO_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
         await saveRecordToStorage(d);
       }
       renderAdminTable();
-      showToast('已產生 3 筆測試範例資料！', 'success');
+      showToast('已產生 3 筆雙課程測試範例資料！', 'success');
     }
 
     // 匯出 Excel (CSV UTF-8 BOM)
@@ -1431,8 +1880,9 @@
         return;
       }
 
-      const headers = ['考試日期', '提交時間', '員編 Staff ID', '姓名 Name', '單位 Section', '作答次數', '答對題數', '總題數', '分數', '通過狀態', '答錯題號'];
+      const headers = ['訓練課程', '考試日期', '提交時間', '員編 Staff ID', '姓名 Name', '單位 Section', '作答次數', '答對題數', '總題數', '分數', '通過狀態', '答錯題號'];
       const rows = filtered.map(r => [
+        `"${r.courseName || 'ASC & MSC 永續海產'}"`,
         `"${r.examDate || ''}"`,
         `"${r.submittedAt || ''}"`,
         `"${r.staffId || ''}"`,
@@ -1451,7 +1901,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `IKEA_ASC_MSC_測驗成績報表_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `IKEA_Food_測驗成績報表_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
