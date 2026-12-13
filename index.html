@@ -740,6 +740,12 @@
         </div>
       </div>
 
+      <!-- 後台分頁：成績查詢 / 訓練紀錄 -->
+      <div id="adminTabBar" class="flex gap-2 mb-6">
+        <button id="adminTabScores" onclick="switchAdminTab('scores')" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-ikea-blue text-white transition">測驗成績查詢</button>
+        <button id="adminTabTraining" onclick="switchAdminTab('training')" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-ikea-blue border border-ikea-blue/30 transition">訓練紀錄</button>
+      </div>
+
       <!-- KPI 統計卡片 -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
@@ -852,6 +858,116 @@
         <p class="text-sm font-medium text-gray-500">目前沒有符合條件的測驗紀錄</p>
         <p class="text-xs mt-1">員工完成測驗後資料將自動顯示於此，或可點擊右上方「產生測試範例資料」預覽報表效果。</p>
       </div>
+      <!-- 訓練紀錄（資料存於私人 Google 試算表，經 Apps Script 主管密碼驗證讀取） -->
+      <div id="adminTrainingSection" class="hidden">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 mb-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-gray-900">訓練紀錄總覽</h3>
+              <p class="text-xs text-gray-500">回訓以年計算，每年 2 月底前完成；及格交卷會自動填入矩陣日期。點矩陣日期格可手動修正。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="loadTrainingRecords()" class="bg-white hover:bg-gray-50 text-ikea-blue border border-ikea-blue/30 font-semibold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition">重新整理訓練紀錄</button>
+              <button onclick="exportTrainingMatrixCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition">匯出矩陣 CSV</button>
+            </div>
+          </div>
+          <div id="trainingSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div class="text-gray-400 text-xs">尚未載入，按「重新整理訓練紀錄」或切換到本分頁自動載入。</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">關鍵字（員編 / 姓名）</label>
+              <input type="text" id="trainingKeyword" oninput="renderTrainingMatrix()" placeholder="輸入員編或姓名搜尋..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">年度</label>
+              <select id="trainingYear" onchange="renderTrainingMatrix()" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">訓練項目</label>
+              <select id="trainingKind" onchange="renderTrainingMatrix()" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
+                <option value="ALL">全部訓練</option>
+                <option value="ASC/MSC">ASC/MSC</option>
+                <option value="360 食品安全">360 食品安全</option>
+                <option value="高風險訓練">高風險訓練</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">完成狀態（所選年度）</label>
+              <select id="trainingStatus" onchange="renderTrainingMatrix()" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
+                <option value="ALL">全部狀態</option>
+                <option value="DONE">已完成</option>
+                <option value="TODO">未完成</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+              <thead id="trainingMatrixHead"></thead>
+              <tbody id="trainingMatrixBody" class="divide-y divide-gray-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="trainingMatrixEmpty" class="hidden py-10 px-4 text-center text-sm text-gray-400">尚無訓練紀錄資料，請先在下方匯入種子 CSV。</div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+          <div class="px-4 sm:px-5 pt-4 pb-2">
+            <h3 class="text-base font-extrabold text-gray-900">證照到期追蹤</h3>
+            <p class="text-xs text-gray-500">到期日依完成/發證日 + 有效年數計算；無日期者顯示待補日期。</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[760px]">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-600">
+                  <th class="py-3 px-4">員編</th><th class="py-3 px-4">姓名</th><th class="py-3 px-4">證照項目</th>
+                  <th class="py-3 px-4">類別</th><th class="py-3 px-4">完成/發證日</th><th class="py-3 px-4">到期日</th>
+                  <th class="py-3 px-4">狀態</th><th class="py-3 px-4">備註</th>
+                </tr>
+              </thead>
+              <tbody id="trainingCertBody" class="divide-y divide-gray-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-200">
+            <h3 class="text-base font-extrabold text-gray-900 mb-1">匯入種子資料（CSV）</h3>
+            <p class="text-xs text-gray-500 mb-3">首次使用時匯入合併 Excel 匯出的三個 CSV。匯入會取代試算表中對應工作表資料，請先確認檔案正確。</p>
+            <label class="block text-xs font-bold text-gray-600 mb-1">員工主檔 CSV</label>
+            <input type="file" id="importMasterFile" accept=".csv,text/csv" class="w-full text-sm mb-3" />
+            <label class="block text-xs font-bold text-gray-600 mb-1">年度訓練矩陣 CSV</label>
+            <input type="file" id="importMatrixFile" accept=".csv,text/csv" class="w-full text-sm mb-3" />
+            <label class="block text-xs font-bold text-gray-600 mb-1">證照到期追蹤 CSV</label>
+            <input type="file" id="importCertFile" accept=".csv,text/csv" class="w-full text-sm mb-4" />
+            <button onclick="importTrainingCSVs()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">確認匯入並取代</button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
+            <h3 class="text-base font-extrabold text-gray-900 mb-1">新增 / 更新員工</h3>
+            <p class="text-xs text-gray-500 mb-3">新人取得員編後在此新增，主檔與矩陣會同步建立一列。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <input type="text" id="newEmpId" placeholder="員編（必填）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+              <input type="text" id="newEmpName" placeholder="中文姓名" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+              <input type="text" id="newEmpPosition" placeholder="單位/職位" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+              <select id="newEmpSection" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
+                <option value="">部門 Section</option>
+                <option value="辦公室 Office">辦公室 Office</option>
+                <option value="內場 Kitchen">內場 Kitchen</option>
+                <option value="外場 Restaurant">外場 Restaurant</option>
+                <option value="超市&美食小站 SFM&Bistro">超市&美食小站 SFM&Bistro</option>
+              </select>
+            </div>
+            <button onclick="upsertTrainingEmployee()" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">新增 / 更新員工</button>
+          </div>
+        </div>
+      </div>
+
     </section>
 
   </main>
@@ -2179,6 +2295,7 @@
         return;
       }
 
+      adminSessionPassword = pwd;
       if (pwdInput) pwdInput.value = '';
       switchView('viewAdmin');
       showToast('已登入主管管理後台，正在同步最新測驗紀錄...', 'info');
@@ -2516,6 +2633,320 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       showToast(`已成功匯出 ${filtered.length} 筆成績報表！`, 'success');
+    }
+
+    // =========================================================
+    // 5. 訓練紀錄後台（資料存於私人 Google 試算表，Apps Script 驗證主管密碼）
+    // =========================================================
+    let adminSessionPassword = '';
+    let trainingData = null;
+    let trainingLoaded = false;
+
+    function escapeHtmlTraining(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function switchAdminTab(tab) {
+      const section = document.getElementById('adminTrainingSection');
+      const tabBar = document.getElementById('adminTabBar');
+      const view = document.getElementById('viewAdmin');
+      if (!section || !view) return;
+      const showTraining = tab === 'training';
+      Array.from(view.children).forEach(el => {
+        if (el === section) {
+          el.classList.toggle('hidden', !showTraining);
+        } else if (el !== tabBar && !el.querySelector('#inputGasUrl')) {
+          el.classList.toggle('hidden', showTraining);
+        }
+      });
+      const btnScores = document.getElementById('adminTabScores');
+      const btnTraining = document.getElementById('adminTabTraining');
+      if (btnScores) btnScores.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition ' + (showTraining ? 'bg-white text-ikea-blue border border-ikea-blue/30' : 'bg-ikea-blue text-white');
+      if (btnTraining) btnTraining.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition ' + (showTraining ? 'bg-ikea-blue text-white' : 'bg-white text-ikea-blue border border-ikea-blue/30');
+      if (showTraining && !trainingLoaded) loadTrainingRecords();
+    }
+
+    async function trainingApiGet() {
+      const gasUrl = getGasUrl();
+      const pwd = adminSessionPassword || ADMIN_PASSWORD;
+      const sep = gasUrl.includes('?') ? '&' : '?';
+      const res = await fetch(gasUrl + sep + 'action=training&password=' + encodeURIComponent(pwd), { method: 'GET', redirect: 'follow' });
+      return res.json();
+    }
+
+    async function trainingApiPost(payload) {
+      const gasUrl = getGasUrl();
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ password: adminSessionPassword || ADMIN_PASSWORD }, payload))
+      });
+      return res.json();
+    }
+
+    async function loadTrainingRecords() {
+      try {
+        showToast('正在載入訓練紀錄...', 'info');
+        const json = await trainingApiGet();
+        if (!json || json.status !== 'success') {
+          showToast('訓練紀錄載入失敗：' + ((json && json.message) || '請確認 Apps Script 已更新並重新部署，且使用主管主密碼登入。'), 'error');
+          return;
+        }
+        trainingData = { master: json.master || [], matrix: json.matrix || { headers: [], rows: [] }, certs: json.certs || [] };
+        trainingLoaded = true;
+        populateTrainingYears();
+        renderTrainingSummary();
+        renderTrainingMatrix();
+        renderTrainingCerts();
+        showToast(`已載入訓練紀錄：員工 ${trainingData.master.length} 人、矩陣 ${trainingData.matrix.rows.length} 列、證照 ${trainingData.certs.length} 筆。`, 'success');
+      } catch (err) {
+        console.warn('訓練紀錄載入失敗:', err);
+        showToast('訓練紀錄載入失敗，請確認 Apps Script 已更新並重新部署。', 'error');
+      }
+    }
+
+    function trainingYears() {
+      const headers = (trainingData && trainingData.matrix.headers) || [];
+      const years = [...new Set(headers.map(h => { const m = String(h).match(/\((\d{4})\)/); return m ? m[1] : null; }).filter(Boolean))].sort();
+      return years;
+    }
+
+    function populateTrainingYears() {
+      const sel = document.getElementById('trainingYear');
+      if (!sel) return;
+      const years = trainingYears();
+      const current = String(new Date().getFullYear());
+      sel.innerHTML = years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+      sel.value = years.includes(current) ? current : (years[years.length - 1] || current);
+    }
+
+    function trainingColumnIndex(kind, year) {
+      const headers = (trainingData && trainingData.matrix.headers) || [];
+      return headers.indexOf(`${kind} (${year})`);
+    }
+
+    function renderTrainingSummary() {
+      const el = document.getElementById('trainingSummary');
+      if (!el || !trainingData) return;
+      const year = document.getElementById('trainingYear')?.value || String(new Date().getFullYear());
+      const rows = trainingData.matrix.rows || [];
+      const kinds = ['ASC/MSC', '360 食品安全', '高風險訓練'];
+      const cards = kinds.map(kind => {
+        const idx = trainingColumnIndex(kind, year);
+        const done = idx === -1 ? 0 : rows.filter(r => String(r[idx] || '').trim() !== '').length;
+        const todo = rows.length - done;
+        return `<div class="rounded-xl border border-gray-200 p-3">
+          <div class="text-xs font-bold text-gray-500">${escapeHtmlTraining(kind)}（${escapeHtmlTraining(year)}）</div>
+          <div class="text-xl font-black ${todo > 0 ? 'text-amber-600' : 'text-emerald-600'}">${done} / ${rows.length} 已完成</div>
+          <div class="text-[11px] text-gray-400">未完成 ${todo} 人・下次到期 ${Number(year) + 1}/2/28</div>
+        </div>`;
+      });
+      const certs = trainingData.certs || [];
+      const overdue = certs.filter(c => c['狀態'] === '已逾期').length;
+      const soon = certs.filter(c => c['狀態'] === '60天內到期').length;
+      const noDate = certs.filter(c => c['狀態'] === '待補日期').length;
+      cards.push(`<div class="rounded-xl border border-gray-200 p-3">
+        <div class="text-xs font-bold text-gray-500">證照到期追蹤</div>
+        <div class="text-xl font-black text-gray-900">${certs.length} 筆</div>
+        <div class="text-[11px] text-gray-400">已逾期 ${overdue}・60天內到期 ${soon}・待補日期 ${noDate}</div>
+      </div>`);
+      el.innerHTML = cards.join('');
+    }
+
+    function renderTrainingMatrix() {
+      const head = document.getElementById('trainingMatrixHead');
+      const body = document.getElementById('trainingMatrixBody');
+      const empty = document.getElementById('trainingMatrixEmpty');
+      if (!head || !body) return;
+      if (!trainingData || !trainingData.matrix.headers.length) {
+        head.innerHTML = ''; body.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+      renderTrainingSummary();
+      const headers = trainingData.matrix.headers;
+      const year = document.getElementById('trainingYear')?.value || '';
+      const kind = document.getElementById('trainingKind')?.value || 'ALL';
+      const status = document.getElementById('trainingStatus')?.value || 'ALL';
+      const kw = (document.getElementById('trainingKeyword')?.value || '').trim().toLowerCase();
+      const kinds = kind === 'ALL' ? ['ASC/MSC', '360 食品安全', '高風險訓練'] : [kind];
+      const checkIdx = kinds.map(k => trainingColumnIndex(k, year)).filter(i => i !== -1);
+
+      head.innerHTML = '<tr class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-600">' +
+        headers.map(h => `<th class="py-3 px-3 whitespace-nowrap">${escapeHtmlTraining(h)}</th>`).join('') + '</tr>';
+
+      const rows = (trainingData.matrix.rows || []).filter(row => {
+        if (kw && !String(row[0] || '').toLowerCase().includes(kw) && !String(row[1] || '').toLowerCase().includes(kw)) return false;
+        if (status !== 'ALL' && checkIdx.length) {
+          const allDone = checkIdx.every(i => String(row[i] || '').trim() !== '');
+          if (status === 'DONE' && !allDone) return false;
+          if (status === 'TODO' && allDone) return false;
+        }
+        return true;
+      });
+
+      body.innerHTML = rows.map(row => '<tr class="hover:bg-gray-50">' + headers.map((h, i) => {
+        const val = String(row[i] ?? '');
+        const isYearCol = year && h.includes(`(${year})`);
+        const cls = isYearCol ? (val.trim() ? 'bg-emerald-50 font-semibold' : 'bg-amber-100') : '';
+        const clickable = i >= 3 ? ` cursor-pointer" title="點一下手動修正日期" onclick="editTrainingCell('${escapeHtmlTraining(row[0])}','${escapeHtmlTraining(h)}','${escapeHtmlTraining(val)}')` : '';
+        return `<td class="py-2.5 px-3 whitespace-nowrap ${cls}${clickable}">${escapeHtmlTraining(val) || (isYearCol ? '未完成' : '')}</td>`;
+      }).join('') + '</tr>').join('') ||
+        `<tr><td colspan="${headers.length}" class="py-8 text-center text-gray-400">沒有符合條件的員工</td></tr>`;
+    }
+
+    async function editTrainingCell(staffId, column, currentValue) {
+      const value = prompt(`修正 ${staffId}「${column}」完成日期（格式 yyyy-mm-dd，留空清除）：`, currentValue || '');
+      if (value === null) return;
+      try {
+        const json = await trainingApiPost({ action: 'updateMatrixCell', staffId, column, value: value.trim() });
+        if (!json || json.status !== 'success') {
+          showToast('修正失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          return;
+        }
+        showToast('已更新訓練日期。', 'success');
+        trainingLoaded = false;
+        await loadTrainingRecords();
+      } catch (err) {
+        showToast('修正失敗，請確認 Apps Script 連線。', 'error');
+      }
+    }
+
+    function renderTrainingCerts() {
+      const body = document.getElementById('trainingCertBody');
+      if (!body || !trainingData) return;
+      const certs = trainingData.certs || [];
+      body.innerHTML = certs.map(c => {
+        const st = String(c['狀態'] || '');
+        const badge = st === '已逾期' ? 'bg-red-100 text-red-700'
+          : st === '60天內到期' ? 'bg-amber-100 text-amber-800'
+          : st === '有效' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600';
+        return `<tr class="hover:bg-gray-50">
+          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['員編'])}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['中文姓名'])}</td>
+          <td class="py-2.5 px-4">${escapeHtmlTraining(c['證照項目'])}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['類別'])}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['完成/發證日'])}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['到期日'])}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap"><span class="px-2 py-1 rounded-full text-xs font-bold ${badge}">${escapeHtmlTraining(st)}</span></td>
+          <td class="py-2.5 px-4 text-xs text-gray-500">${escapeHtmlTraining(c['備註'])}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="py-8 text-center text-gray-400">尚無證照資料</td></tr>';
+    }
+
+    function exportTrainingMatrixCSV() {
+      if (!trainingData || !trainingData.matrix.headers.length) {
+        showToast('尚無矩陣資料可匯出，請先載入訓練紀錄。', 'error');
+        return;
+      }
+      const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const lines = [trainingData.matrix.headers.map(esc).join(',')]
+        .concat((trainingData.matrix.rows || []).map(r => r.map(esc).join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `IKEA_Food_年度訓練矩陣_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('已匯出年度訓練矩陣 CSV。', 'success');
+    }
+
+    function parseCSVText(text) {
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      const src = String(text || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i], next = src[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else field += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(field); field = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(field); field = '';
+          if (row.some(c => String(c).trim() !== '')) rows.push(row);
+          row = [];
+        } else field += ch;
+      }
+      row.push(field);
+      if (row.some(c => String(c).trim() !== '')) rows.push(row);
+      if (!rows.length) return null;
+      return { headers: rows[0].map(h => String(h).trim()), rows: rows.slice(1) };
+    }
+
+    async function readImportFile(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input || !input.files || !input.files[0]) return null;
+      const text = await input.files[0].text();
+      const parsed = parseCSVText(text);
+      if (!parsed || !parsed.headers.includes('員編')) {
+        throw new Error('CSV 格式不正確：第一列必須是標題且包含「員編」欄位。');
+      }
+      return parsed;
+    }
+
+    async function importTrainingCSVs() {
+      try {
+        const master = await readImportFile('importMasterFile');
+        const matrix = await readImportFile('importMatrixFile');
+        const certs = await readImportFile('importCertFile');
+        if (!master && !matrix && !certs) {
+          showToast('請至少選擇一個 CSV 檔案。', 'error');
+          return;
+        }
+        const parts = [];
+        if (master) parts.push(`員工主檔 ${master.rows.length} 列`);
+        if (matrix) parts.push(`年度訓練矩陣 ${matrix.rows.length} 列`);
+        if (certs) parts.push(`證照到期追蹤 ${certs.rows.length} 列`);
+        if (!confirm('匯入將取代試算表中對應工作表的現有資料：\n' + parts.join('\n') + '\n\n確定要匯入嗎？')) return;
+        const payload = { action: 'importTraining' };
+        if (master) payload.master = master;
+        if (matrix) payload.matrix = matrix;
+        if (certs) payload.certs = certs;
+        const json = await trainingApiPost(payload);
+        if (!json || json.status !== 'success') {
+          showToast('匯入失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          return;
+        }
+        showToast('匯入成功，正在重新載入訓練紀錄...', 'success');
+        trainingLoaded = false;
+        await loadTrainingRecords();
+      } catch (err) {
+        showToast('匯入失敗：' + err.message, 'error');
+      }
+    }
+
+    async function upsertTrainingEmployee() {
+      const staffId = document.getElementById('newEmpId')?.value.trim();
+      if (!staffId) {
+        showToast('請輸入員編。', 'error');
+        return;
+      }
+      const employee = {
+        '員編': staffId,
+        '中文姓名': document.getElementById('newEmpName')?.value.trim() || '',
+        '單位/職位': document.getElementById('newEmpPosition')?.value.trim() || '',
+        '部門Section': document.getElementById('newEmpSection')?.value || ''
+      };
+      try {
+        const json = await trainingApiPost({ action: 'upsertEmployee', employee });
+        if (!json || json.status !== 'success') {
+          showToast('新增/更新失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          return;
+        }
+        showToast('員工資料已新增/更新。', 'success');
+        trainingLoaded = false;
+        await loadTrainingRecords();
+      } catch (err) {
+        showToast('新增/更新失敗，請確認 Apps Script 連線。', 'error');
+      }
     }
   </script>
 </body>
