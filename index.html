@@ -950,7 +950,7 @@
 
           <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
             <h3 class="text-base font-extrabold text-gray-900 mb-1">新增 / 更新員工</h3>
-            <p class="text-xs text-gray-500 mb-3">新人取得員編後在此新增，主檔與矩陣會同步建立一列。</p>
+            <p class="text-xs text-gray-500 mb-3">新人取得員編後在此新增；換部門或離職時輸入員編與新資料即可更新。離職者紀錄保留，但不計入完成/未完成人數。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <input type="text" id="newEmpId" placeholder="員編（必填）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
               <input type="text" id="newEmpName" placeholder="中文姓名" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
@@ -961,6 +961,12 @@
                 <option value="內場 Kitchen">內場 Kitchen</option>
                 <option value="外場 Restaurant">外場 Restaurant</option>
                 <option value="超市&美食小站 SFM&Bistro">超市&美食小站 SFM&Bistro</option>
+              </select>
+              <select id="newEmpStatus" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
+                <option value="">在職狀態（不選則不變更）</option>
+                <option value="在職">在職</option>
+                <option value="離職">離職</option>
+                <option value="留職停薪">留職停薪</option>
               </select>
             </div>
             <button onclick="upsertTrainingEmployee()" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">新增 / 更新員工</button>
@@ -2726,11 +2732,20 @@
       return headers.indexOf(`${kind} (${year})`);
     }
 
+    function resignedIdSet() {
+      const set = new Set();
+      ((trainingData && trainingData.master) || []).forEach(m => {
+        if (String(m['在職狀態'] || '').trim() === '離職') set.add(String(m['員編'] || '').trim());
+      });
+      return set;
+    }
+
     function renderTrainingSummary() {
       const el = document.getElementById('trainingSummary');
       if (!el || !trainingData) return;
       const year = document.getElementById('trainingYear')?.value || String(new Date().getFullYear());
-      const rows = trainingData.matrix.rows || [];
+      const resigned = resignedIdSet();
+      const rows = (trainingData.matrix.rows || []).filter(r => !resigned.has(String(r[0] || '').trim()));
       const kinds = ['ASC/MSC', '360 食品安全', '高風險訓練'];
       const cards = kinds.map(kind => {
         const idx = trainingColumnIndex(kind, year);
@@ -2777,7 +2792,9 @@
       head.innerHTML = '<tr class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-600">' +
         headers.map(h => `<th class="py-3 px-3 whitespace-nowrap">${escapeHtmlTraining(h)}</th>`).join('') + '</tr>';
 
+      const resigned = resignedIdSet();
       const rows = (trainingData.matrix.rows || []).filter(row => {
+        if (status === 'TODO' && resigned.has(String(row[0] || '').trim())) return false;
         if (kw && !String(row[0] || '').toLowerCase().includes(kw) && !String(row[1] || '').toLowerCase().includes(kw)) return false;
         if (status !== 'ALL' && checkIdx.length) {
           const allDone = checkIdx.every(i => String(row[i] || '').trim() !== '');
@@ -2792,7 +2809,8 @@
         const isYearCol = year && h.includes(`(${year})`);
         const cls = isYearCol ? (val.trim() ? 'bg-emerald-50 font-semibold' : 'bg-amber-100') : '';
         const clickable = i >= 3 ? ` cursor-pointer" title="點一下手動修正日期" onclick="editTrainingCell('${escapeHtmlTraining(row[0])}','${escapeHtmlTraining(h)}','${escapeHtmlTraining(val)}')` : '';
-        return `<td class="py-2.5 px-3 whitespace-nowrap ${cls}${clickable}">${escapeHtmlTraining(val) || (isYearCol ? '未完成' : '')}</td>`;
+        const badge = (i === 1 && resigned.has(String(row[0] || '').trim())) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
+        return `<td class="py-2.5 px-3 whitespace-nowrap ${cls}${clickable}">${escapeHtmlTraining(val) || (isYearCol ? '未完成' : '')}${badge}</td>`;
       }).join('') + '</tr>').join('') ||
         `<tr><td colspan="${headers.length}" class="py-8 text-center text-gray-400">沒有符合條件的員工</td></tr>`;
     }
@@ -2878,7 +2896,7 @@
       row.push(field);
       if (row.some(c => String(c).trim() !== '')) rows.push(row);
       if (!rows.length) return null;
-      return { headers: rows[0].map(h => String(h).trim()), rows: rows.slice(1) };
+      return { headers: rows[0].map(h => { const t = String(h).replace(/^\uFEFF/, '').trim(); return t === '員工編號' ? '員編' : t; }), rows: rows.slice(1) };
     }
 
     async function readImportFile(inputId) {
@@ -2886,6 +2904,7 @@
       if (!input || !input.files || !input.files[0]) return null;
       const text = await input.files[0].text();
       const parsed = parseCSVText(text);
+      if (parsed) parsed.headers = parsed.headers.map(h => h === '員工編號' ? '員編' : h);
       if (!parsed || !parsed.headers.includes('員編')) {
         throw new Error('CSV 格式不正確：第一列必須是標題且包含「員編」欄位。');
       }
@@ -2933,7 +2952,8 @@
         '員編': staffId,
         '中文姓名': document.getElementById('newEmpName')?.value.trim() || '',
         '單位/職位': document.getElementById('newEmpPosition')?.value.trim() || '',
-        '部門Section': document.getElementById('newEmpSection')?.value || ''
+        '部門Section': document.getElementById('newEmpSection')?.value || '',
+        '在職狀態': document.getElementById('newEmpStatus')?.value || ''
       };
       try {
         const json = await trainingApiPost({ action: 'upsertEmployee', employee });
