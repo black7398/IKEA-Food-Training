@@ -153,6 +153,63 @@
     </div>
   </div>
 
+  <!-- 修改證照/回訓紀錄 Modal（點證照列開啟） -->
+  <div id="editCertModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this)closeEditCertModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in my-auto">
+      <h3 class="text-lg font-bold text-gray-900 mb-1">證照 / 回訓紀錄</h3>
+      <p id="editCertPerson" class="text-sm font-semibold text-gray-700 mb-1"></p>
+      <p id="editCertRule" class="text-xs text-gray-500 mb-4"></p>
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-gray-600 mb-1">現有紀錄</label>
+        <div id="editCertRecords" class="rounded-xl border border-gray-200 divide-y divide-gray-100 text-sm max-h-36 overflow-y-auto"></div>
+      </div>
+      <div class="rounded-xl border border-gray-200 p-3 mb-4">
+        <p class="text-xs font-extrabold text-gray-700 mb-2">修改最近一筆紀錄</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">完成 / 發證日</label>
+            <input type="date" id="editCertDate" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">回訓時數（小時）</label>
+            <input type="number" id="editCertHours" min="0" step="0.5" placeholder="例如 8" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-gray-600 mb-1">備註（課程名稱/機構，可留空）</label>
+            <input type="text" id="editCertNote" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end mt-3">
+          <button id="editCertSaveBtn" onclick="saveEditCert()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-ikea-blue hover:bg-ikea-darkBlue transition">儲存修改</button>
+        </div>
+      </div>
+      <div id="editCertAddSection" class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 mb-4">
+        <p class="text-xs font-extrabold text-gray-700 mb-1">新增一筆回訓（今年上完課填這裡）</p>
+        <p class="text-[11px] text-gray-500 mb-2">人員與項目已自動帶入，只填日期與時數即可，系統會自動累計判斷。</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">完成日期</label>
+            <input type="date" id="editCertNewDate" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">回訓時數（小時）</label>
+            <input type="number" id="editCertNewHours" min="0" step="0.5" placeholder="例如 4 或 8" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-gray-600 mb-1">備註（課程名稱/機構，可留空）</label>
+            <input type="text" id="editCertNewNote" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white" />
+          </div>
+        </div>
+        <div class="flex justify-end mt-3">
+          <button id="editCertAddBtn" onclick="addCertFromModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">新增一筆回訓</button>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeEditCertModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 主內容容器 -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
@@ -971,7 +1028,7 @@
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
           <div class="px-4 sm:px-5 pt-4 pb-2">
             <h3 class="text-base font-extrabold text-gray-900">證照與外部回訓追蹤</h3>
-            <p class="text-xs text-gray-500 leading-relaxed">原 Excel 打 O = 有證照且有回訓，無日期/時數者顯示待補。規則：廚師證換發有效4年；技術證照/衛生管理人員每年外部衛生講習至少8小時（曆年計算）；HACCP管制小組每3年累計至少12小時（每年4小時即可）；HACCP 60A/60B與丙級等資格證照無到期日。離職人員預設隱藏。</p>
+            <p class="text-xs text-gray-500 leading-relaxed">原 Excel 打 O = 有證照且有回訓，無日期/時數者顯示待補。規則：廚師證換發有效4年；技術證照/衛生管理人員每年外部衛生講習至少8小時（曆年計算）；HACCP管制小組每3年累計至少12小時（每年4小時即可）；HACCP 60A/60B與丙級等資格證照無到期日。離職人員預設隱藏。直接點證照列的員編/姓名/項目即可修改日期、時數或新增今年回訓，不用再到下方表單重填。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pb-2">
               <select id="certKindFilter" onchange="renderTrainingCerts()" class="px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white">
                 <option value="ALL">全部證照項目</option>
@@ -1002,8 +1059,8 @@
         </div>
 
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 mb-6">
-          <h3 class="text-base font-extrabold text-gray-900 mb-1">新增回訓 / 證照紀錄</h3>
-          <p class="text-xs text-gray-500 mb-3">同仁上完外部課程或換發證照後在此新增一筆；8小時講習與 HACCP 課程可分多次累計時數，系統自動彙總判斷是否符合。姓名留空會依員編自動帶入。</p>
+          <h3 class="text-base font-extrabold text-gray-900 mb-1">新增證照紀錄（新項目 / 新人）</h3>
+          <p class="text-xs text-gray-500 mb-3">此表單只用於清單上還沒有的新人或新證照項目。既有紀錄請直接點上方證照列修改，或在點開的視窗裡新增今年回訓，不用在此重填員編姓名。姓名留空會依員編自動帶入。</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
             <input type="text" id="certEmpId" placeholder="員編（必填）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm outline-none" />
             <input type="text" id="certEmpName" placeholder="姓名（可留空自動帶入）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm outline-none" />
@@ -2961,22 +3018,25 @@
     }
 
     // 8小時講習/HACCP課程同一人多筆紀錄合併成一列顯示（狀態由 Apps Script 彙總計算）
+    // _records 保留該組全部原始紀錄（新到舊），供點列編輯視窗列出與比對
     function groupCerts(certs) {
       const map = new Map();
       (certs || []).forEach(c => {
         const type = c['規則類型'] || certRuleType(c['證照項目']);
         const key = (type === 'annual8' || type === 'haccp12' || type === 'chef')
-          ? `${String(c['員編'] || '').trim()}|${type}`
-          : `${String(c['員編'] || '').trim()}|${c['證照項目']}|${c['完成/發證日'] || ''}`;
-        const prev = map.get(key);
-        if (!prev || String(c['完成/發證日'] || '') > String(prev['完成/發證日'] || '')) {
-          map.set(key, Object.assign({}, c, { '規則類型': type, _count: (prev ? prev._count : 0) + 1 }));
-        } else if (prev) {
-          prev._count += 1;
-        }
+          ? `${String(c['員編'] || '').trim()}|${String(c['中文姓名'] || '').trim()}|${type}`
+          : `${String(c['員編'] || '').trim()}|${String(c['中文姓名'] || '').trim()}|${c['證照項目']}|${c['完成/發證日'] || ''}`;
+        if (!map.has(key)) map.set(key, { type, records: [] });
+        map.get(key).records.push(c);
       });
-      return [...map.values()];
+      return [...map.values()].map(g => {
+        const records = g.records.slice().sort((a, b) =>
+          String(b['完成/發證日'] || '').localeCompare(String(a['完成/發證日'] || '')));
+        return Object.assign({}, records[0], { '規則類型': g.type, _count: records.length, _records: records });
+      });
     }
+
+    let renderedCertGroups = [];
 
     function renderTrainingCerts() {
       const body = document.getElementById('trainingCertBody');
@@ -2996,17 +3056,19 @@
       });
       const order = { annual8: 0, haccp12: 1, chef: 2, qual: 3 };
       certs.sort((a, b) => (order[a['規則類型']] - order[b['規則類型']]) || String(a['員編']).localeCompare(String(b['員編'])));
-      body.innerHTML = certs.map(c => {
+      renderedCertGroups = certs;
+      body.innerHTML = certs.map((c, idx) => {
         const st = String(c['狀態'] || '');
         const badge = st.includes('已逾期') ? 'bg-red-100 text-red-700'
           : (st.includes('60天內') || st.includes('待回訓') || st.includes('待補')) ? 'bg-amber-100 text-amber-800'
           : (st === '有效' || st === '符合' || st === '本年度已完成') ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600';
         const resignedBadge = isResignedPerson(c['員編'], c['中文姓名']) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
         const summary = [c['時數彙總'], c['到期日'] ? `到期 ${c['到期日']}` : ''].filter(Boolean).join('・');
+        const clickAttr = ` cursor-pointer hover:text-ikea-blue hover:underline" title="修改證照/回訓紀錄（點開改日期、時數或新增今年回訓）" onclick="openEditCertModal(${idx})"`;
         return `<tr class="hover:bg-gray-50">
-          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['員編'])}</td>
-          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['中文姓名'])}${resignedBadge}</td>
-          <td class="py-2.5 px-4">${escapeHtmlTraining(c['證照項目'])}${c._count > 1 ? `<span class="text-[11px] text-gray-400">（${c._count} 筆紀錄）</span>` : ''}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap${clickAttr}>${escapeHtmlTraining(c['員編']) || '<span class="text-gray-400">無員編</span>'}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap${clickAttr}>${escapeHtmlTraining(c['中文姓名'])}${resignedBadge}</td>
+          <td class="py-2.5 px-4${clickAttr}>${escapeHtmlTraining(c['證照項目'])}${c._count > 1 ? `<span class="text-[11px] text-gray-400">（${c._count} 筆紀錄）</span>` : ''}</td>
           <td class="py-2.5 px-4 text-xs text-gray-500">${escapeHtmlTraining(c['規則說明'] || c['類別'])}</td>
           <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['完成/發證日']) || '<span class="text-gray-400">待補</span>'}</td>
           <td class="py-2.5 px-4 text-xs">${escapeHtmlTraining(summary)}</td>
@@ -3047,6 +3109,126 @@
         await loadTrainingRecords();
       } catch (err) {
         showToast('新增失敗，請確認 Apps Script 已更新並重新部署。', 'error');
+      }
+    }
+
+    let editCertContext = null;
+
+    function certDateInputValue(v) {
+      const m = String(v || '').trim().match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (!m) return '';
+      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    }
+
+    function openEditCertModal(idx) {
+      const group = renderedCertGroups[idx];
+      if (!group) return;
+      const records = group._records && group._records.length ? group._records : [group];
+      const latest = records[0];
+      editCertContext = {
+        staffId: String(group['員編'] || '').trim(),
+        name: String(group['中文姓名'] || '').trim(),
+        item: String(group['證照項目'] || '').trim(),
+        type: group['規則類型'] || certRuleType(group['證照項目']),
+        original: {
+          '員編': String(latest['員編'] || '').trim(),
+          '中文姓名': String(latest['中文姓名'] || '').trim(),
+          '證照項目': String(latest['證照項目'] || '').trim(),
+          '完成/發證日': String(latest['完成/發證日'] || '').trim(),
+          '回訓時數': String(latest['回訓時數'] ?? '').trim(),
+          '備註': String(latest['備註'] || '').trim()
+        }
+      };
+      document.getElementById('editCertPerson').textContent =
+        `${editCertContext.name || ''}${editCertContext.staffId ? '（' + editCertContext.staffId + '）' : '（無員編）'}・${editCertContext.item}`;
+      document.getElementById('editCertRule').textContent =
+        [group['規則說明'] || group['類別'] || '', group['狀態'] ? '目前狀態：' + group['狀態'] : '', group['時數彙總'] || ''].filter(Boolean).join('｜');
+      document.getElementById('editCertRecords').innerHTML = records.map((r, i) => {
+        const d = String(r['完成/發證日'] || '').trim();
+        const h = String(r['回訓時數'] ?? '').trim();
+        return `<div class="px-3 py-2 flex items-center justify-between gap-2 ${i === 0 ? 'bg-blue-50/60' : ''}">
+          <span>${d ? escapeHtmlTraining(d) : '<span class="text-amber-600 font-semibold">待補日期（原表標 O）</span>'}${h ? `・${escapeHtmlTraining(h)} 小時` : '・未填時數'}${r['備註'] ? `<span class="text-xs text-gray-400">・${escapeHtmlTraining(r['備註'])}</span>` : ''}</span>
+          ${i === 0 && records.length > 1 ? '<span class="text-[10px] font-bold text-ikea-blue shrink-0">最近一筆（下方修改這筆）</span>' : ''}
+        </div>`;
+      }).join('');
+      document.getElementById('editCertDate').value = certDateInputValue(latest['完成/發證日']);
+      document.getElementById('editCertHours').value = String(latest['回訓時數'] ?? '').trim();
+      document.getElementById('editCertNote').value = String(latest['備註'] || '');
+      ['editCertNewDate', 'editCertNewHours', 'editCertNewNote'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('editCertAddSection').classList.toggle('hidden', editCertContext.type === 'qual');
+      const modal = document.getElementById('editCertModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditCertModal() {
+      const modal = document.getElementById('editCertModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function certCategoryOf(item) {
+      return item.includes('衛生講習') ? '衛生講習' : item.includes('HACCP') ? 'HACCP' : item.includes('廚師') ? '技術證照' : '專門職業&技術證照';
+    }
+
+    async function saveEditCert() {
+      if (!editCertContext) return;
+      const record = {
+        '員編': editCertContext.staffId, '中文姓名': editCertContext.name,
+        '證照項目': editCertContext.item, '類別': certCategoryOf(editCertContext.item),
+        '完成/發證日': document.getElementById('editCertDate')?.value || '',
+        '回訓時數': document.getElementById('editCertHours')?.value || '',
+        '有效年數': editCertContext.type === 'chef' ? '4' : '',
+        '備註': document.getElementById('editCertNote')?.value.trim() || ''
+      };
+      const btn = document.getElementById('editCertSaveBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const json = await trainingApiPost({ action: 'updateCertRecord', record, original: editCertContext.original });
+        if (!json || json.status !== 'success') {
+          showToast('修改失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          return;
+        }
+        closeEditCertModal();
+        showToast('證照/回訓紀錄已更新，狀態已重新計算。', 'success');
+        trainingLoaded = false;
+        await loadTrainingRecords();
+      } catch (err) {
+        showToast('修改失敗，請確認 Apps Script 已更新並重新部署。', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function addCertFromModal() {
+      if (!editCertContext) return;
+      const date = document.getElementById('editCertNewDate')?.value || '';
+      if (!date) { showToast('請選擇完成日期。', 'error'); return; }
+      if (!editCertContext.staffId) { showToast('此員工尚無員編，請先點矩陣人員補上員編後再新增回訓。', 'error'); return; }
+      const record = {
+        '員編': editCertContext.staffId, '中文姓名': editCertContext.name,
+        '證照項目': editCertContext.item, '類別': certCategoryOf(editCertContext.item),
+        '完成/發證日': date,
+        '回訓時數': document.getElementById('editCertNewHours')?.value || '',
+        '有效年數': editCertContext.type === 'chef' ? '4' : '',
+        '備註': document.getElementById('editCertNewNote')?.value.trim() || ''
+      };
+      const btn = document.getElementById('editCertAddBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const json = await trainingApiPost({ action: 'addCertRecord', record });
+        if (!json || json.status !== 'success') {
+          showToast('新增失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          return;
+        }
+        closeEditCertModal();
+        showToast('已新增一筆回訓，狀態已重新計算。', 'success');
+        trainingLoaded = false;
+        await loadTrainingRecords();
+      } catch (err) {
+        showToast('新增失敗，請確認 Apps Script 已更新並重新部署。', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
