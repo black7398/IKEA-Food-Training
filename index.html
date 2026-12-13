@@ -106,6 +106,52 @@
     </div>
   </div>
 
+
+  <!-- 修改員工資料 Modal（點矩陣人員開啟） -->
+  <div id="editEmployeeModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this)closeEditEmployeeModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <h3 class="text-lg font-bold text-gray-900 mb-1">修改員工資料</h3>
+      <p class="text-xs text-gray-500 mb-4">修改職稱、部門或在職狀態；選「離職」儲存後，該員預設不再顯示於名單（紀錄保留，可勾選顯示離職人員找回）。</p>
+      <div class="grid grid-cols-1 gap-3 mb-5">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">員編（不可修改）</label>
+          <input type="text" id="editEmpId" readonly class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-100 text-sm text-gray-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">中文姓名</label>
+          <input type="text" id="editEmpName" placeholder="中文姓名" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">單位 / 職位</label>
+          <input type="text" id="editEmpPosition" placeholder="單位/職位" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">部門 Section</label>
+          <select id="editEmpSection" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
+            <option value="">部門 Section（不選則不變更）</option>
+            <option value="辦公室 Office">辦公室 Office</option>
+            <option value="內場 Kitchen">內場 Kitchen</option>
+            <option value="外場 Restaurant">外場 Restaurant</option>
+            <option value="超市&美食小站 SFM&Bistro">超市&美食小站 SFM&Bistro</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">在職狀態</label>
+          <select id="editEmpStatus" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none bg-white">
+            <option value="">在職狀態（不選則不變更）</option>
+            <option value="在職">在職</option>
+            <option value="離職">離職</option>
+            <option value="留職停薪">留職停薪</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeEditEmployeeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">取消</button>
+        <button id="editEmpSaveBtn" onclick="saveEditEmployee()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-ikea-blue hover:bg-ikea-darkBlue transition">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 主內容容器 -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
@@ -908,7 +954,7 @@
             <input type="checkbox" id="trainingShowResigned" onchange="renderTrainingMatrix(); renderTrainingCerts();" class="w-4 h-4 accent-[#0058A3]" />
             顯示離職人員（預設隱藏；要找離職者或復職時勾選）
           </label>
-          <p class="text-xs text-gray-400 mt-1">矩陣與匯出 CSV 依所選年度：選某一年只含該年度三項訓練，選「全部年度」才顯示/匯出所有年度。</p>
+          <p class="text-xs text-gray-400 mt-1">矩陣與匯出 CSV 依所選年度：選某一年只含該年度三項訓練，選「全部年度」才顯示/匯出所有年度。直接點人員的員編/姓名/職稱可修改職稱、部門或離職；點訓練日期可修正完成日期。</p>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
@@ -992,8 +1038,8 @@
           </div>
 
           <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
-            <h3 class="text-base font-extrabold text-gray-900 mb-1">新增 / 更新員工</h3>
-            <p class="text-xs text-gray-500 mb-3">新人取得員編後在此新增；換部門或離職時輸入員編與新資料即可更新。離職者紀錄保留，但不計入完成/未完成人數。</p>
+            <h3 class="text-base font-extrabold text-gray-900 mb-1">新增員工（新人建檔）</h3>
+            <p class="text-xs text-gray-500 mb-3">此表單只負責新人取得員編後建檔，主檔與矩陣會同步建立一列。既有員工換職稱、換部門或離職，請直接點上方矩陣裡的人員修改。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <input type="text" id="newEmpId" placeholder="員編（必填）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
               <input type="text" id="newEmpName" placeholder="中文姓名" class="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-ikea-blue outline-none" />
@@ -1012,7 +1058,7 @@
                 <option value="留職停薪">留職停薪</option>
               </select>
             </div>
-            <button onclick="upsertTrainingEmployee()" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">新增 / 更新員工</button>
+            <button onclick="upsertTrainingEmployee()" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">新增員工建檔</button>
           </div>
         </div>
       </div>
@@ -2868,7 +2914,9 @@
         const val = String(row[c.idx] ?? '');
         const isYearCol = year === 'ALL' ? c.idx >= 3 : di >= 3;
         const cls = isYearCol ? (val.trim() ? 'bg-emerald-50 font-semibold' : 'bg-amber-100') : '';
-        const clickable = isYearCol ? ` cursor-pointer" title="點一下手動修正日期" onclick="editTrainingCell('${escapeHtmlTraining(row[0])}','${escapeHtmlTraining(c.header)}','${escapeHtmlTraining(val)}')` : '';
+        const clickable = isYearCol
+          ? ` cursor-pointer" title="點一下手動修正日期" onclick="editTrainingCell('${escapeHtmlTraining(row[0])}','${escapeHtmlTraining(c.header)}','${escapeHtmlTraining(val)}')`
+          : (di < 3 ? ` cursor-pointer hover:text-ikea-blue hover:underline" title="修改員工資料（職稱/部門/離職）" onclick="openEditEmployeeModal('${escapeHtmlTraining(row[0])}')` : '');
         const badge = (di === 1 && resigned.has(String(row[0] || '').trim())) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
         return `<td class="py-2.5 px-3 whitespace-nowrap ${cls}${clickable}">${escapeHtmlTraining(val) || (isYearCol ? '未完成' : '')}${badge}</td>`;
       }).join('') + '</tr>').join('') ||
@@ -3087,6 +3135,61 @@
       }
     }
 
+
+    function openEditEmployeeModal(staffId) {
+      const id = String(staffId || '').trim();
+      if (!id) return;
+      const master = ((trainingData && trainingData.master) || []).find(m => String(m['員編'] || '').trim() === id) || {};
+      const matrixRow = ((trainingData && trainingData.matrix.rows) || []).find(r => String(r[0] || '').trim() === id) || [];
+      document.getElementById('editEmpId').value = id;
+      document.getElementById('editEmpName').value = master['中文姓名'] || matrixRow[1] || '';
+      document.getElementById('editEmpPosition').value = master['單位/職位'] || matrixRow[2] || '';
+      const sectionSel = document.getElementById('editEmpSection');
+      sectionSel.value = master['部門Section'] || '';
+      if (sectionSel.value !== (master['部門Section'] || '')) sectionSel.value = '';
+      const statusSel = document.getElementById('editEmpStatus');
+      statusSel.value = master['在職狀態'] || '';
+      if (statusSel.value !== (master['在職狀態'] || '')) statusSel.value = '';
+      const modal = document.getElementById('editEmployeeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditEmployeeModal() {
+      const modal = document.getElementById('editEmployeeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveEditEmployee() {
+      const staffId = document.getElementById('editEmpId')?.value.trim();
+      if (!staffId) { showToast('缺少員編。', 'error'); return; }
+      const employee = {
+        '員編': staffId,
+        '中文姓名': document.getElementById('editEmpName')?.value.trim() || '',
+        '單位/職位': document.getElementById('editEmpPosition')?.value.trim() || '',
+        '部門Section': document.getElementById('editEmpSection')?.value || '',
+        '在職狀態': document.getElementById('editEmpStatus')?.value || ''
+      };
+      const btn = document.getElementById('editEmpSaveBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const json = await trainingApiPost({ action: 'upsertEmployee', employee });
+        if (!json || json.status !== 'success') {
+          showToast('修改失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          return;
+        }
+        closeEditEmployeeModal();
+        showToast(employee['在職狀態'] === '離職' ? '已標記離職，該員預設不再顯示於名單。' : '員工資料已更新。', 'success');
+        trainingLoaded = false;
+        await loadTrainingRecords();
+      } catch (err) {
+        showToast('修改失敗，請確認 Apps Script 連線。', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function upsertTrainingEmployee() {
       const staffId = document.getElementById('newEmpId')?.value.trim();
       if (!staffId) {
@@ -3103,14 +3206,14 @@
       try {
         const json = await trainingApiPost({ action: 'upsertEmployee', employee });
         if (!json || json.status !== 'success') {
-          showToast('新增/更新失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          showToast('建檔失敗：' + ((json && json.message) || '未知錯誤'), 'error');
           return;
         }
-        showToast('員工資料已新增/更新。', 'success');
+        showToast('新人建檔完成。', 'success');
         trainingLoaded = false;
         await loadTrainingRecords();
       } catch (err) {
-        showToast('新增/更新失敗，請確認 Apps Script 連線。', 'error');
+        showToast('建檔失敗，請確認 Apps Script 連線。', 'error');
       }
     }
   </script>
