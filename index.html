@@ -904,6 +904,11 @@
               </select>
             </div>
           </div>
+          <label class="flex items-center gap-2 mt-3 text-sm font-semibold text-gray-600 cursor-pointer select-none">
+            <input type="checkbox" id="trainingShowResigned" onchange="renderTrainingMatrix(); renderTrainingCerts();" class="w-4 h-4 accent-[#0058A3]" />
+            顯示離職人員（預設隱藏；要找離職者或復職時勾選）
+          </label>
+          <p class="text-xs text-gray-400 mt-1">矩陣與匯出 CSV 依所選年度：選某一年只含該年度三項訓練，選「全部年度」才顯示/匯出所有年度。</p>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
@@ -918,21 +923,59 @@
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
           <div class="px-4 sm:px-5 pt-4 pb-2">
-            <h3 class="text-base font-extrabold text-gray-900">證照到期追蹤</h3>
-            <p class="text-xs text-gray-500">到期日依完成/發證日 + 有效年數計算；無日期者顯示待補日期。</p>
+            <h3 class="text-base font-extrabold text-gray-900">證照與外部回訓追蹤</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">原 Excel 打 O = 有證照且有回訓，無日期/時數者顯示待補。規則：廚師證換發有效4年；技術證照/衛生管理人員每年外部衛生講習至少8小時（曆年計算）；HACCP管制小組每3年累計至少12小時（每年4小時即可）；HACCP 60A/60B與丙級等資格證照無到期日。離職人員預設隱藏。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pb-2">
+              <select id="certKindFilter" onchange="renderTrainingCerts()" class="px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white">
+                <option value="ALL">全部證照項目</option>
+                <option value="chef">廚師證換發（4年）</option>
+                <option value="annual8">每年8小時衛生講習</option>
+                <option value="haccp12">HACCP課程（3年12小時）</option>
+                <option value="qual">資格證照（60A/60B/丙級等）</option>
+              </select>
+              <select id="certStatusFilter" onchange="renderTrainingCerts()" class="px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white">
+                <option value="ALL">全部狀態</option>
+                <option value="TODO">待處理（待補/待回訓/逾期/60天內）</option>
+                <option value="OK">已符合/有效/本年度已完成</option>
+              </select>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[760px]">
               <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-600">
                   <th class="py-3 px-4">員編</th><th class="py-3 px-4">姓名</th><th class="py-3 px-4">證照項目</th>
-                  <th class="py-3 px-4">類別</th><th class="py-3 px-4">完成/發證日</th><th class="py-3 px-4">到期日</th>
+                  <th class="py-3 px-4">規則</th><th class="py-3 px-4">最近完成/發證日</th><th class="py-3 px-4">時數彙總 / 到期日</th>
                   <th class="py-3 px-4">狀態</th><th class="py-3 px-4">備註</th>
                 </tr>
               </thead>
               <tbody id="trainingCertBody" class="divide-y divide-gray-100 text-sm"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 mb-6">
+          <h3 class="text-base font-extrabold text-gray-900 mb-1">新增回訓 / 證照紀錄</h3>
+          <p class="text-xs text-gray-500 mb-3">同仁上完外部課程或換發證照後在此新增一筆；8小時講習與 HACCP 課程可分多次累計時數，系統自動彙總判斷是否符合。姓名留空會依員編自動帶入。</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+            <input type="text" id="certEmpId" placeholder="員編（必填）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm outline-none" />
+            <input type="text" id="certEmpName" placeholder="姓名（可留空自動帶入）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm outline-none" />
+            <select id="certItem" class="px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white">
+              <option value="每年8小時衛生講習（技術證照人員）">每年8小時衛生講習</option>
+              <option value="HACCP課程（12小時/3年）">HACCP課程（3年累計12小時）</option>
+              <option value="換發廚師證書">廚師證換發（有效4年）</option>
+              <option value="HACCP 60A基礎班">HACCP 60A基礎班</option>
+              <option value="HACCP 60B進階班">HACCP 60B進階班</option>
+              <option value="中餐丙級">中餐丙級</option>
+              <option value="西餐丙級">西餐丙級</option>
+              <option value="烘焙丙級">烘焙丙級</option>
+              <option value="其他證照">其他證照</option>
+            </select>
+            <input type="date" id="certDate" class="px-3 py-2 rounded-xl border border-gray-300 text-sm outline-none" />
+            <input type="number" id="certHours" min="0" step="0.5" placeholder="回訓時數（小時）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm outline-none" />
+            <input type="text" id="certNote" placeholder="備註（課程名稱/機構，可留空）" class="px-3 py-2 rounded-xl border border-gray-300 text-sm outline-none" />
+          </div>
+          <button onclick="addCertRecord()" class="bg-ikea-blue hover:bg-ikea-darkBlue text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">新增紀錄</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -2723,7 +2766,7 @@
       if (!sel) return;
       const years = trainingYears();
       const current = String(new Date().getFullYear());
-      sel.innerHTML = years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+      sel.innerHTML = `<option value="ALL">全部年度</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
       sel.value = years.includes(current) ? current : (years[years.length - 1] || current);
     }
 
@@ -2743,7 +2786,8 @@
     function renderTrainingSummary() {
       const el = document.getElementById('trainingSummary');
       if (!el || !trainingData) return;
-      const year = document.getElementById('trainingYear')?.value || String(new Date().getFullYear());
+      const selYear = document.getElementById('trainingYear')?.value || String(new Date().getFullYear());
+      const year = selYear === 'ALL' ? String(new Date().getFullYear()) : selYear;
       const resigned = resignedIdSet();
       const rows = (trainingData.matrix.rows || []).filter(r => !resigned.has(String(r[0] || '').trim()));
       const kinds = ['ASC/MSC', '360 食品安全', '高風險訓練'];
@@ -2757,16 +2801,20 @@
           <div class="text-[11px] text-gray-400">未完成 ${todo} 人・下次到期 ${Number(year) + 1}/2/28</div>
         </div>`;
       });
-      const certs = trainingData.certs || [];
-      const overdue = certs.filter(c => c['狀態'] === '已逾期').length;
-      const soon = certs.filter(c => c['狀態'] === '60天內到期').length;
-      const noDate = certs.filter(c => c['狀態'] === '待補日期').length;
+      const certs = groupCerts((trainingData.certs || []).filter(c => !resigned.has(String(c['員編'] || '').trim())));
+      const overdue = certs.filter(c => String(c['狀態'] || '').includes('已逾期')).length;
+      const soon = certs.filter(c => String(c['狀態'] || '').includes('60天內') || String(c['狀態'] || '').includes('待回訓') || String(c['狀態'] || '').includes('待補 ')).length;
+      const noDate = certs.filter(c => String(c['狀態'] || '').startsWith('待補日期') || c['狀態'] === '待補時數').length;
       cards.push(`<div class="rounded-xl border border-gray-200 p-3">
-        <div class="text-xs font-bold text-gray-500">證照到期追蹤</div>
+        <div class="text-xs font-bold text-gray-500">證照到期追蹤（不含離職）</div>
         <div class="text-xl font-black text-gray-900">${certs.length} 筆</div>
-        <div class="text-[11px] text-gray-400">已逾期 ${overdue}・60天內到期 ${soon}・待補日期 ${noDate}</div>
+        <div class="text-[11px] text-gray-400">已逾期 ${overdue}・待回訓/待補時數 ${soon}・待補日期時數 ${noDate}</div>
       </div>`);
       el.innerHTML = cards.join('');
+    }
+
+    function showResigned() {
+      return !!document.getElementById('trainingShowResigned')?.checked;
     }
 
     function renderTrainingMatrix() {
@@ -2782,19 +2830,30 @@
       if (empty) empty.classList.add('hidden');
       renderTrainingSummary();
       const headers = trainingData.matrix.headers;
-      const year = document.getElementById('trainingYear')?.value || '';
+      const year = document.getElementById('trainingYear')?.value || String(new Date().getFullYear());
       const kind = document.getElementById('trainingKind')?.value || 'ALL';
       const status = document.getElementById('trainingStatus')?.value || 'ALL';
       const kw = (document.getElementById('trainingKeyword')?.value || '').trim().toLowerCase();
-      const kinds = kind === 'ALL' ? ['ASC/MSC', '360 食品安全', '高風險訓練'] : [kind];
-      const checkIdx = kinds.map(k => trainingColumnIndex(k, year)).filter(i => i !== -1);
+      const allKinds = ['ASC/MSC', '360 食品安全', '高風險訓練'];
+      const kinds = kind === 'ALL' ? allKinds : [kind];
+      const checkYear = year === 'ALL' ? String(new Date().getFullYear()) : year;
+      const checkIdx = kinds.map(k => trainingColumnIndex(k, checkYear)).filter(i => i !== -1);
+      // 只顯示所選年度欄位：員編/姓名/單位職位 + 該年度三項訓練
+      const displayCols = year === 'ALL'
+        ? headers.map((h, i) => ({ header: h, idx: i }))
+        : [
+            { header: headers[0] || '員編', idx: 0 },
+            { header: headers[1] || '中文姓名', idx: 1 },
+            { header: headers[2] || '單位/職位', idx: 2 }
+          ].concat(allKinds.map(k => ({ header: `${k} (${year})`, idx: trainingColumnIndex(k, year), kind: k })));
 
       head.innerHTML = '<tr class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-600">' +
-        headers.map(h => `<th class="py-3 px-3 whitespace-nowrap">${escapeHtmlTraining(h)}</th>`).join('') + '</tr>';
+        displayCols.map(c => `<th class="py-3 px-3 whitespace-nowrap">${escapeHtmlTraining(c.header)}</th>`).join('') + '</tr>';
 
       const resigned = resignedIdSet();
       const rows = (trainingData.matrix.rows || []).filter(row => {
-        if (status === 'TODO' && resigned.has(String(row[0] || '').trim())) return false;
+        const isResigned = resigned.has(String(row[0] || '').trim());
+        if (isResigned && !showResigned()) return false;
         if (kw && !String(row[0] || '').toLowerCase().includes(kw) && !String(row[1] || '').toLowerCase().includes(kw)) return false;
         if (status !== 'ALL' && checkIdx.length) {
           const allDone = checkIdx.every(i => String(row[i] || '').trim() !== '');
@@ -2804,15 +2863,16 @@
         return true;
       });
 
-      body.innerHTML = rows.map(row => '<tr class="hover:bg-gray-50">' + headers.map((h, i) => {
-        const val = String(row[i] ?? '');
-        const isYearCol = year && h.includes(`(${year})`);
+      body.innerHTML = rows.map(row => '<tr class="hover:bg-gray-50">' + displayCols.map((c, di) => {
+        if (c.idx === -1) return '<td class="py-2.5 px-3 whitespace-nowrap text-gray-400">未開課</td>';
+        const val = String(row[c.idx] ?? '');
+        const isYearCol = year === 'ALL' ? c.idx >= 3 : di >= 3;
         const cls = isYearCol ? (val.trim() ? 'bg-emerald-50 font-semibold' : 'bg-amber-100') : '';
-        const clickable = i >= 3 ? ` cursor-pointer" title="點一下手動修正日期" onclick="editTrainingCell('${escapeHtmlTraining(row[0])}','${escapeHtmlTraining(h)}','${escapeHtmlTraining(val)}')` : '';
-        const badge = (i === 1 && resigned.has(String(row[0] || '').trim())) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
+        const clickable = isYearCol ? ` cursor-pointer" title="點一下手動修正日期" onclick="editTrainingCell('${escapeHtmlTraining(row[0])}','${escapeHtmlTraining(c.header)}','${escapeHtmlTraining(val)}')` : '';
+        const badge = (di === 1 && resigned.has(String(row[0] || '').trim())) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
         return `<td class="py-2.5 px-3 whitespace-nowrap ${cls}${clickable}">${escapeHtmlTraining(val) || (isYearCol ? '未完成' : '')}${badge}</td>`;
       }).join('') + '</tr>').join('') ||
-        `<tr><td colspan="${headers.length}" class="py-8 text-center text-gray-400">沒有符合條件的員工</td></tr>`;
+        `<tr><td colspan="${displayCols.length}" class="py-8 text-center text-gray-400">沒有符合條件的員工</td></tr>`;
     }
 
     async function editTrainingCell(staffId, column, currentValue) {
@@ -2832,26 +2892,102 @@
       }
     }
 
+    function certRuleType(item) {
+      const name = String(item || '');
+      if (name.includes('換發廚師') || name.includes('廚師證換發')) return 'chef';
+      if (name.includes('8小時衛生講習') || name.includes('八小時衛生講習')) return 'annual8';
+      if ((name.includes('HACCP課程') || name.includes('HACCP 課程')) && !name.includes('60A') && !name.includes('60B')) return 'haccp12';
+      return 'qual';
+    }
+
+    // 8小時講習/HACCP課程同一人多筆紀錄合併成一列顯示（狀態由 Apps Script 彙總計算）
+    function groupCerts(certs) {
+      const map = new Map();
+      (certs || []).forEach(c => {
+        const type = c['規則類型'] || certRuleType(c['證照項目']);
+        const key = (type === 'annual8' || type === 'haccp12' || type === 'chef')
+          ? `${String(c['員編'] || '').trim()}|${type}`
+          : `${String(c['員編'] || '').trim()}|${c['證照項目']}|${c['完成/發證日'] || ''}`;
+        const prev = map.get(key);
+        if (!prev || String(c['完成/發證日'] || '') > String(prev['完成/發證日'] || '')) {
+          map.set(key, Object.assign({}, c, { '規則類型': type, _count: (prev ? prev._count : 0) + 1 }));
+        } else if (prev) {
+          prev._count += 1;
+        }
+      });
+      return [...map.values()];
+    }
+
     function renderTrainingCerts() {
       const body = document.getElementById('trainingCertBody');
       if (!body || !trainingData) return;
-      const certs = trainingData.certs || [];
+      const resigned = resignedIdSet();
+      const kindF = document.getElementById('certKindFilter')?.value || 'ALL';
+      const statusF = document.getElementById('certStatusFilter')?.value || 'ALL';
+      let certs = groupCerts(trainingData.certs || []);
+      certs = certs.filter(c => {
+        if (!showResigned() && resigned.has(String(c['員編'] || '').trim())) return false;
+        if (kindF !== 'ALL' && c['規則類型'] !== kindF) return false;
+        const st = String(c['狀態'] || '');
+        const ok = st === '有效' || st === '符合' || st === '本年度已完成';
+        if (statusF === 'TODO' && ok) return false;
+        if (statusF === 'OK' && !ok) return false;
+        return true;
+      });
+      const order = { annual8: 0, haccp12: 1, chef: 2, qual: 3 };
+      certs.sort((a, b) => (order[a['規則類型']] - order[b['規則類型']]) || String(a['員編']).localeCompare(String(b['員編'])));
       body.innerHTML = certs.map(c => {
         const st = String(c['狀態'] || '');
-        const badge = st === '已逾期' ? 'bg-red-100 text-red-700'
-          : st === '60天內到期' ? 'bg-amber-100 text-amber-800'
-          : st === '有效' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600';
+        const badge = st.includes('已逾期') ? 'bg-red-100 text-red-700'
+          : (st.includes('60天內') || st.includes('待回訓') || st.includes('待補')) ? 'bg-amber-100 text-amber-800'
+          : (st === '有效' || st === '符合' || st === '本年度已完成') ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600';
+        const resignedBadge = resigned.has(String(c['員編'] || '').trim()) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
+        const summary = [c['時數彙總'], c['到期日'] ? `到期 ${c['到期日']}` : ''].filter(Boolean).join('・');
         return `<tr class="hover:bg-gray-50">
           <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['員編'])}</td>
-          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['中文姓名'])}</td>
-          <td class="py-2.5 px-4">${escapeHtmlTraining(c['證照項目'])}</td>
-          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['類別'])}</td>
-          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['完成/發證日'])}</td>
-          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['到期日'])}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['中文姓名'])}${resignedBadge}</td>
+          <td class="py-2.5 px-4">${escapeHtmlTraining(c['證照項目'])}${c._count > 1 ? `<span class="text-[11px] text-gray-400">（${c._count} 筆紀錄）</span>` : ''}</td>
+          <td class="py-2.5 px-4 text-xs text-gray-500">${escapeHtmlTraining(c['規則說明'] || c['類別'])}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['完成/發證日']) || '<span class="text-gray-400">待補</span>'}</td>
+          <td class="py-2.5 px-4 text-xs">${escapeHtmlTraining(summary)}</td>
           <td class="py-2.5 px-4 whitespace-nowrap"><span class="px-2 py-1 rounded-full text-xs font-bold ${badge}">${escapeHtmlTraining(st)}</span></td>
           <td class="py-2.5 px-4 text-xs text-gray-500">${escapeHtmlTraining(c['備註'])}</td>
         </tr>`;
-      }).join('') || '<tr><td colspan="8" class="py-8 text-center text-gray-400">尚無證照資料</td></tr>';
+      }).join('') || '<tr><td colspan="8" class="py-8 text-center text-gray-400">沒有符合條件的證照資料</td></tr>';
+    }
+
+    async function addCertRecord() {
+      const staffId = document.getElementById('certEmpId')?.value.trim();
+      const item = document.getElementById('certItem')?.value || '';
+      const date = document.getElementById('certDate')?.value || '';
+      const hours = document.getElementById('certHours')?.value || '';
+      if (!staffId) { showToast('請輸入員編。', 'error'); return; }
+      if (!date) { showToast('請選擇完成日期。', 'error'); return; }
+      let name = document.getElementById('certEmpName')?.value.trim() || '';
+      if (!name && trainingData) {
+        const emp = (trainingData.master || []).find(m => String(m['員編'] || '').trim() === staffId);
+        if (emp) name = emp['中文姓名'] || '';
+      }
+      const category = item.includes('衛生講習') ? '衛生講習' : item.includes('HACCP') ? 'HACCP' : item.includes('廚師') ? '技術證照' : '專門職業&技術證照';
+      const record = {
+        '員編': staffId, '中文姓名': name, '證照項目': item, '類別': category,
+        '完成/發證日': date, '回訓時數': hours,
+        '有效年數': item.includes('換發廚師') ? '4' : '',
+        '備註': document.getElementById('certNote')?.value.trim() || ''
+      };
+      try {
+        const json = await trainingApiPost({ action: 'addCertRecord', record });
+        if (!json || json.status !== 'success') {
+          showToast('新增失敗：' + ((json && json.message) || '未知錯誤'), 'error');
+          return;
+        }
+        showToast('回訓/證照紀錄已新增。', 'success');
+        ['certEmpId','certEmpName','certDate','certHours','certNote'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        trainingLoaded = false;
+        await loadTrainingRecords();
+      } catch (err) {
+        showToast('新增失敗，請確認 Apps Script 已更新並重新部署。', 'error');
+      }
     }
 
     function exportTrainingMatrixCSV() {
@@ -2859,19 +2995,28 @@
         showToast('尚無矩陣資料可匯出，請先載入訓練紀錄。', 'error');
         return;
       }
+      const headers = trainingData.matrix.headers;
+      const year = document.getElementById('trainingYear')?.value || 'ALL';
+      let colIdx;
+      if (year === 'ALL') {
+        colIdx = headers.map((h, i) => i);
+      } else {
+        colIdx = [0, 1, 2].concat(['ASC/MSC', '360 食品安全', '高風險訓練']
+          .map(k => trainingColumnIndex(k, year)).filter(i => i !== -1));
+      }
       const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const lines = [trainingData.matrix.headers.map(esc).join(',')]
-        .concat((trainingData.matrix.rows || []).map(r => r.map(esc).join(',')));
+      const lines = [colIdx.map(i => esc(headers[i])).join(',')]
+        .concat((trainingData.matrix.rows || []).map(r => colIdx.map(i => esc(r[i])).join(',')));
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `IKEA_Food_年度訓練矩陣_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `IKEA_Food_年度訓練矩陣_${year === 'ALL' ? '全部年度' : year + '年'}_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast('已匯出年度訓練矩陣 CSV。', 'success');
+      showToast(year === 'ALL' ? '已匯出全部年度矩陣 CSV。' : `已匯出 ${year} 年矩陣 CSV。`, 'success');
     }
 
     function parseCSVText(text) {
