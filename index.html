@@ -114,8 +114,9 @@
       <p class="text-xs text-gray-500 mb-4">修改職稱、部門或在職狀態；選「離職」儲存後，該員預設不再顯示於名單（紀錄保留，可勾選顯示離職人員找回）。</p>
       <div class="grid grid-cols-1 gap-3 mb-5">
         <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">員編（不可修改）</label>
-          <input type="text" id="editEmpId" readonly class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-100 text-sm text-gray-500 outline-none" />
+          <label id="editEmpIdLabel" class="block text-xs font-bold text-gray-600 mb-1">員編（不可修改）</label>
+          <input type="text" id="editEmpId" readonly placeholder="尚無員編" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-100 text-sm text-gray-500 outline-none" />
+          <p id="editEmpIdHint" class="hidden text-[11px] text-amber-600 mt-1">此員工尚無員編（新人尚未登入系統），取得員編後可在此填入，訓練紀錄會保留、不會重複建檔；也可以先只改職稱/部門/狀態。</p>
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">中文姓名</label>
@@ -2824,9 +2825,20 @@
     function resignedIdSet() {
       const set = new Set();
       ((trainingData && trainingData.master) || []).forEach(m => {
-        if (String(m['在職狀態'] || '').trim() === '離職') set.add(String(m['員編'] || '').trim());
+        const id = String(m['員編'] || '').trim();
+        if (id && String(m['在職狀態'] || '').trim() === '離職') set.add(id);
       });
       return set;
+    }
+
+    function isResignedPerson(id, name) {
+      const sid = String(id || '').trim();
+      return ((trainingData && trainingData.master) || []).some(m => {
+        if (String(m['在職狀態'] || '').trim() !== '離職') return false;
+        const mid = String(m['員編'] || '').trim();
+        if (sid) return mid === sid;
+        return !mid && String(m['中文姓名'] || '').trim() === String(name || '').trim();
+      });
     }
 
     function renderTrainingSummary() {
@@ -2835,7 +2847,7 @@
       const selYear = document.getElementById('trainingYear')?.value || String(new Date().getFullYear());
       const year = selYear === 'ALL' ? String(new Date().getFullYear()) : selYear;
       const resigned = resignedIdSet();
-      const rows = (trainingData.matrix.rows || []).filter(r => !resigned.has(String(r[0] || '').trim()));
+      const rows = (trainingData.matrix.rows || []).filter(r => !isResignedPerson(r[0], r[1]));
       const kinds = ['ASC/MSC', '360 食品安全', '高風險訓練'];
       const cards = kinds.map(kind => {
         const idx = trainingColumnIndex(kind, year);
@@ -2898,7 +2910,7 @@
 
       const resigned = resignedIdSet();
       const rows = (trainingData.matrix.rows || []).filter(row => {
-        const isResigned = resigned.has(String(row[0] || '').trim());
+        const isResigned = isResignedPerson(row[0], row[1]);
         if (isResigned && !showResigned()) return false;
         if (kw && !String(row[0] || '').toLowerCase().includes(kw) && !String(row[1] || '').toLowerCase().includes(kw)) return false;
         if (status !== 'ALL' && checkIdx.length) {
@@ -2916,8 +2928,8 @@
         const cls = isYearCol ? (val.trim() ? 'bg-emerald-50 font-semibold' : 'bg-amber-100') : '';
         const clickable = isYearCol
           ? ` cursor-pointer" title="點一下手動修正日期" onclick="editTrainingCell('${escapeHtmlTraining(row[0])}','${escapeHtmlTraining(c.header)}','${escapeHtmlTraining(val)}')`
-          : (di < 3 ? ` cursor-pointer hover:text-ikea-blue hover:underline" title="修改員工資料（職稱/部門/離職）" onclick="openEditEmployeeModal('${escapeHtmlTraining(row[0])}')` : '');
-        const badge = (di === 1 && resigned.has(String(row[0] || '').trim())) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
+          : (di < 3 ? ` cursor-pointer hover:text-ikea-blue hover:underline" title="修改員工資料（職稱/部門/離職）" onclick="openEditEmployeeModal('${encodeURIComponent(String(row[0] || ''))}','${encodeURIComponent(String(row[1] || ''))}','${encodeURIComponent(String(row[2] || ''))}')"` : '');
+        const badge = (di === 1 && isResignedPerson(row[0], row[1])) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
         return `<td class="py-2.5 px-3 whitespace-nowrap ${cls}${clickable}">${escapeHtmlTraining(val) || (isYearCol ? '未完成' : '')}${badge}</td>`;
       }).join('') + '</tr>').join('') ||
         `<tr><td colspan="${displayCols.length}" class="py-8 text-center text-gray-400">沒有符合條件的員工</td></tr>`;
@@ -2974,7 +2986,7 @@
       const statusF = document.getElementById('certStatusFilter')?.value || 'ALL';
       let certs = groupCerts(trainingData.certs || []);
       certs = certs.filter(c => {
-        if (!showResigned() && resigned.has(String(c['員編'] || '').trim())) return false;
+        if (!showResigned() && isResignedPerson(c['員編'], c['中文姓名'])) return false;
         if (kindF !== 'ALL' && c['規則類型'] !== kindF) return false;
         const st = String(c['狀態'] || '');
         const ok = st === '有效' || st === '符合' || st === '本年度已完成';
@@ -2989,7 +3001,7 @@
         const badge = st.includes('已逾期') ? 'bg-red-100 text-red-700'
           : (st.includes('60天內') || st.includes('待回訓') || st.includes('待補')) ? 'bg-amber-100 text-amber-800'
           : (st === '有效' || st === '符合' || st === '本年度已完成') ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600';
-        const resignedBadge = resigned.has(String(c['員編'] || '').trim()) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
+        const resignedBadge = isResignedPerson(c['員編'], c['中文姓名']) ? ' <span class="text-[10px] font-bold text-gray-500 bg-gray-200 rounded px-1 py-0.5">離職</span>' : '';
         const summary = [c['時數彙總'], c['到期日'] ? `到期 ${c['到期日']}` : ''].filter(Boolean).join('・');
         return `<tr class="hover:bg-gray-50">
           <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtmlTraining(c['員編'])}</td>
@@ -3136,14 +3148,38 @@
     }
 
 
-    function openEditEmployeeModal(staffId) {
-      const id = String(staffId || '').trim();
-      if (!id) return;
-      const master = ((trainingData && trainingData.master) || []).find(m => String(m['員編'] || '').trim() === id) || {};
-      const matrixRow = ((trainingData && trainingData.matrix.rows) || []).find(r => String(r[0] || '').trim() === id) || [];
-      document.getElementById('editEmpId').value = id;
-      document.getElementById('editEmpName').value = master['中文姓名'] || matrixRow[1] || '';
-      document.getElementById('editEmpPosition').value = master['單位/職位'] || matrixRow[2] || '';
+    let editEmpOriginal = { id: '', name: '', position: '' };
+
+    function openEditEmployeeModal(encId, encName, encPosition) {
+      const dec = v => { try { return decodeURIComponent(String(v || '')); } catch (e) { return String(v || ''); } };
+      const id = dec(encId).trim();
+      const origName = dec(encName).trim();
+      const origPosition = dec(encPosition).trim();
+      const masterList = (trainingData && trainingData.master) || [];
+      const matrixRows = (trainingData && trainingData.matrix.rows) || [];
+      const master = (id
+        ? masterList.find(m => String(m['員編'] || '').trim() === id)
+        : masterList.find(m => !String(m['員編'] || '').trim() && String(m['中文姓名'] || '').trim() === origName && (!origPosition || String(m['單位/職位'] || '').trim() === origPosition))
+          || masterList.find(m => !String(m['員編'] || '').trim() && String(m['中文姓名'] || '').trim() === origName)) || {};
+      const matrixRow = (id
+        ? matrixRows.find(r => String(r[0] || '').trim() === id)
+        : matrixRows.find(r => !String(r[0] || '').trim() && String(r[1] || '').trim() === origName && (!origPosition || String(r[2] || '').trim() === origPosition))
+          || matrixRows.find(r => !String(r[0] || '').trim() && String(r[1] || '').trim() === origName)) || [];
+      editEmpOriginal = {
+        id,
+        name: String(master['中文姓名'] || matrixRow[1] || origName || '').trim(),
+        position: String(master['單位/職位'] || matrixRow[2] || origPosition || '').trim()
+      };
+      const idInput = document.getElementById('editEmpId');
+      idInput.value = id;
+      idInput.readOnly = !!id;
+      idInput.className = id
+        ? 'w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-100 text-sm text-gray-500 outline-none'
+        : 'w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-sm outline-none focus:ring-2 focus:ring-ikea-blue';
+      document.getElementById('editEmpIdLabel').textContent = id ? '員編（不可修改）' : '員編（新人取得後在此填入，可留空）';
+      document.getElementById('editEmpIdHint').classList.toggle('hidden', !!id);
+      document.getElementById('editEmpName').value = editEmpOriginal.name;
+      document.getElementById('editEmpPosition').value = editEmpOriginal.position;
       const sectionSel = document.getElementById('editEmpSection');
       sectionSel.value = master['部門Section'] || '';
       if (sectionSel.value !== (master['部門Section'] || '')) sectionSel.value = '';
@@ -3163,13 +3199,15 @@
 
     async function saveEditEmployee() {
       const staffId = document.getElementById('editEmpId')?.value.trim();
-      if (!staffId) { showToast('缺少員編。', 'error'); return; }
+      if (!staffId && !editEmpOriginal.name) { showToast('缺少員編。', 'error'); return; }
       const employee = {
         '員編': staffId,
         '中文姓名': document.getElementById('editEmpName')?.value.trim() || '',
         '單位/職位': document.getElementById('editEmpPosition')?.value.trim() || '',
         '部門Section': document.getElementById('editEmpSection')?.value || '',
-        '在職狀態': document.getElementById('editEmpStatus')?.value || ''
+        '在職狀態': document.getElementById('editEmpStatus')?.value || '',
+        originalName: editEmpOriginal.name,
+        originalPosition: editEmpOriginal.position
       };
       const btn = document.getElementById('editEmpSaveBtn');
       if (btn) btn.disabled = true;
