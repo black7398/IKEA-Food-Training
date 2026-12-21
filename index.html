@@ -53,10 +53,77 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    html[lang="my"] body, html[lang="th"] body { line-height: 1.75; }
-    html[lang="my"] button, html[lang="my"] input, html[lang="my"] select,
-    html[lang="th"] button, html[lang="th"] input, html[lang="th"] select { line-height: 1.6; }
+    /* 緬甸文／泰文字形較高：所有文字區塊至少 1.8 行高，避免上下黏在一起。
+       用 !important 蓋過 Tailwind 的 leading-tight / leading-relaxed 等工具類。 */
+    html[lang="my"] body, html[lang="th"] body { line-height: 1.85; }
+    html[lang="my"] :where(h1, h2, h3, h4, p, li, label, button, input, select, textarea, summary, td, th, span, div),
+    html[lang="th"] :where(h1, h2, h3, h4, p, li, label, button, input, select, textarea, summary, td, th, span, div) {
+      line-height: 1.85 !important;
+    }
+    /* 長譯文（尤其緬甸文少空格）允許斷行，不可溢出容器蓋到旁邊元素 */
+    h1, h2, h3, h4, p, li, label, button, summary, td, th {
+      overflow-wrap: break-word;
+      word-break: normal;
+      min-width: 0;
+    }
     button, input, select, textarea { font-family: inherit; }
+
+    /* 首頁 Hero：標題區與右側卡片用 grid 分欄（桌機左右、手機上下），
+       卡片不再 absolute 浮在標題上，任何語言都不會重疊。 */
+    .hero-banner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero-title {
+      font-size: clamp(1.4rem, 4.5vw, 1.95rem);
+      line-height: 1.45;
+      letter-spacing: normal;
+      overflow-wrap: anywhere;
+    }
+    html[lang="my"] .hero-title, html[lang="th"] .hero-title {
+      font-size: clamp(1.25rem, 3.6vw, 1.65rem);
+      line-height: 1.85 !important;
+    }
+    .hero-desc { overflow-wrap: anywhere; }
+    .hero-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      min-width: 0;
+      width: 100%;
+    }
+    .hero-card {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+    .hero-card .hero-card-main {
+      font-size: clamp(1rem, 2.4vw, 1.25rem);
+      line-height: 1.5;
+    }
+    html[lang="my"] .hero-card .hero-card-main,
+    html[lang="th"] .hero-card .hero-card-main { line-height: 1.85 !important; }
+    @media (min-width: 900px) {
+      .hero-banner {
+        grid-template-columns: minmax(0, 1.55fr) minmax(250px, 0.9fr);
+        gap: 2rem;
+      }
+    }
+    /* 課程頁／表單的 grid、flex 子元素可縮小換行，長譯文不撐破卡片 */
+    .grid > *, .flex > * { min-width: 0; }
+    #studyMainTitle, #resultTitle {
+      font-size: clamp(1.3rem, 4vw, 1.6rem);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    html[lang="my"] #studyMainTitle, html[lang="th"] #studyMainTitle,
+    html[lang="my"] #resultTitle, html[lang="th"] #resultTitle {
+      font-size: clamp(1.15rem, 3.6vw, 1.45rem);
+      line-height: 1.85 !important;
+    }
     .fade-in {
       animation: fadeIn 0.3s ease-out forwards;
     }
@@ -233,27 +300,27 @@
     <!-- ========================================================= -->
     <section id="viewLogin" class="fade-in">
       <!-- 歡迎橫幅 -->
-      <div class="bg-gradient-to-r from-ikea-blue to-[#0073C6] rounded-2xl p-6 sm:p-8 text-white shadow-lg mb-8 relative overflow-hidden">
-        <div class="relative z-10 max-w-2xl">
+      <div class="hero-banner bg-gradient-to-r from-ikea-blue to-[#0073C6] rounded-2xl p-6 sm:p-8 text-white shadow-lg mb-8">
+        <div class="hero-copy">
           <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-semibold mb-3" data-i18n="s007">
-            <span class="w-2 h-2 rounded-full bg-ikea-yellow"></span>
+            <span class="w-2 h-2 rounded-full bg-ikea-yellow shrink-0"></span>
             for IFB Everyone 全員必修訓練平台
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2 tracking-tight" data-i18n="s008">專業安全、永續海產、食品安全，你我把關</h2>
-          <p class="text-sm sm:text-base text-blue-100 leading-relaxed" data-i18n="s009">
+          <h2 class="hero-title font-extrabold mb-2" data-i18n="s008">專業安全、永續海產、食品安全，你我把關</h2>
+          <p class="hero-desc text-sm sm:text-base text-blue-100" data-i18n="s009">
             請先選擇本次要進行的訓練課程並填寫基本資料，閱讀線上講義後完成測驗（360 食品安全為完整課程，預估約 70 分鐘）；主管可登入管理後台查閱各課程成績紀錄與匯出 Excel 報表。
           </p>
         </div>
-        <!-- 裝飾幾何圖形 -->
-        <div class="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 gap-3 opacity-90">
-          <div class="bg-[#00A896] text-white px-4 py-3 rounded-xl shadow-md text-center">
+        <!-- 課程卡片：grid 分欄排版，不浮在標題上 -->
+        <div class="hero-cards opacity-95">
+          <div class="hero-card bg-[#00A896] text-white px-4 py-3 rounded-xl shadow-md">
             <div class="text-xs font-bold uppercase tracking-wider opacity-90">Seafood</div>
-            <div class="text-xl font-black">ASC & MSC</div>
+            <div class="hero-card-main font-black">ASC & MSC</div>
             <div class="text-[11px] mt-0.5" data-i18n="s010">永續海產認證</div>
           </div>
-          <div class="bg-[#D97706] text-white px-4 py-3 rounded-xl shadow-md text-center border border-white/20">
+          <div class="hero-card bg-[#D97706] text-white px-4 py-3 rounded-xl shadow-md border border-white/20">
             <div class="text-xs font-bold uppercase tracking-wider opacity-90">Safety</div>
-            <div class="text-xl font-black" data-i18n="s011">高風險設備</div>
+            <div class="hero-card-main font-black" data-i18n="s011">高風險設備</div>
             <div class="text-[11px] mt-0.5" data-i18n="s012">操作與緊急應變</div>
           </div>
         </div>
@@ -2124,6 +2191,11 @@
       "moduleLabel": "模組 {num}｜預估 {minutes} 分鐘",
       "moduleDone": "✓ 已完成",
       "moduleIncomplete": "未完成",
+      "restoredHint": "已還原先前進度（已選答案不會清空），尚差：{parts}。補齊勾選／題目後會自動更新完成度。",
+      "missingRead": "閱讀確認 {n} 個模組",
+      "missingChecks": "現場核對 {n} 項",
+      "missingAnswers": "題目答對 {n} 題",
+      "moduleMissingHint": "本模組尚差：{parts}（已選答案已保留）",
       "learningObjectives": "學習目標",
       "siteSteps": "現場流程",
       "commonMistakes": "常見錯誤",
@@ -2940,6 +3012,11 @@
             "ui.moduleLabel": "Module {num}｜Estimated {minutes} minutes",
             "ui.moduleDone": "✓ Completed",
             "ui.moduleIncomplete": "Incomplete",
+            "ui.restoredHint": "Previous progress has been restored (selected answers are kept). Still needed: {parts}. Progress updates automatically when you finish the remaining checks/questions.",
+            "ui.missingRead": "reading confirmation for {n} module(s)",
+            "ui.missingChecks": "{n} on-site checklist item(s)",
+            "ui.missingAnswers": "{n} correct question answer(s)",
+            "ui.moduleMissingHint": "This module still needs: {parts} (selected answers are kept)",
             "ui.learningObjectives": "Learning Objectives",
             "ui.siteSteps": "On-site Process",
             "ui.commonMistakes": "Common Mistakes",
@@ -3703,6 +3780,11 @@
             "ui.moduleLabel": "မော်ဂျူး {num}｜ခန့်မှန်း {minutes} မိနစ်",
             "ui.moduleDone": "✓ ပြီးဆုံးပြီး",
             "ui.moduleIncomplete": "မပြီးဆုံးသေး",
+            "ui.restoredHint": "ယခင်တိုးတက်မှုကို ပြန်လည်ရယူပြီးပါပြီ (ရွေးထားသော အဖြေများကို မဖျက်ပါ)။ လိုအပ်နေသေးသည်မှာ: {parts}။ ကျန်ရှိသော အမှန်ခြစ်များ/မေးခွန်းများ ပြီးဆုံးပါက တိုးတက်မှုကို အလိုအလျောက် အပ်ဒိတ်လုပ်ပါမည်။",
+            "ui.missingRead": "မော်ဂျူး {n} ခုအတွက် ဖတ်ရှုပြီးကြောင်း အတည်ပြုချက်",
+            "ui.missingChecks": "လုပ်ငန်းခွင် စစ်ဆေးစာရင်း {n} ခု",
+            "ui.missingAnswers": "မှန်ကန်သော မေးခွန်းအဖြေ {n} ခု",
+            "ui.moduleMissingHint": "ဤမော်ဂျူးတွင် လိုအပ်နေသေးသည်မှာ: {parts} (ရွေးထားသော အဖြေများကို ထိန်းသိမ်းထားသည်)",
             "ui.learningObjectives": "သင်ယူမှု ရည်မှန်းချက်များ",
             "ui.siteSteps": "လုပ်ငန်းခွင် လုပ်ငန်းစဉ်",
             "ui.commonMistakes": "အဖြစ်များသော အမှားများ",
@@ -4466,6 +4548,11 @@
             "ui.moduleLabel": "Mô-đun {num}｜Dự kiến {minutes} phút",
             "ui.moduleDone": "✓ Đã hoàn thành",
             "ui.moduleIncomplete": "Chưa hoàn thành",
+            "ui.restoredHint": "Đã khôi phục tiến độ trước đó (các đáp án đã chọn được giữ nguyên). Còn thiếu: {parts}. Tiến độ sẽ tự động cập nhật khi bạn hoàn thành các mục chọn/câu hỏi còn lại.",
+            "ui.missingRead": "xác nhận đã đọc cho {n} mô-đun",
+            "ui.missingChecks": "{n} mục kiểm tra tại hiện trường",
+            "ui.missingAnswers": "{n} đáp án đúng",
+            "ui.moduleMissingHint": "Mô-đun này còn thiếu: {parts} (các đáp án đã chọn được giữ nguyên)",
             "ui.learningObjectives": "Mục tiêu học tập",
             "ui.siteSteps": "Quy trình tại hiện trường",
             "ui.commonMistakes": "Lỗi thường gặp",
@@ -5229,6 +5316,11 @@
             "ui.moduleLabel": "Modul {num}｜Perkiraan {minutes} menit",
             "ui.moduleDone": "✓ Selesai",
             "ui.moduleIncomplete": "Belum selesai",
+            "ui.restoredHint": "Kemajuan sebelumnya telah dipulihkan (jawaban yang dipilih tetap disimpan). Masih diperlukan: {parts}. Kemajuan akan diperbarui otomatis setelah Anda menyelesaikan centang/pertanyaan yang tersisa.",
+            "ui.missingRead": "konfirmasi membaca untuk {n} modul",
+            "ui.missingChecks": "{n} item daftar verifikasi di lokasi",
+            "ui.missingAnswers": "{n} jawaban pertanyaan yang benar",
+            "ui.moduleMissingHint": "Modul ini masih memerlukan: {parts} (jawaban yang dipilih tetap disimpan)",
             "ui.learningObjectives": "Tujuan Pembelajaran",
             "ui.siteSteps": "Proses di Lokasi Kerja",
             "ui.commonMistakes": "Kesalahan Umum",
@@ -5992,6 +6084,11 @@
             "ui.moduleLabel": "โมดูล {num}｜ใช้เวลาประมาณ {minutes} นาที",
             "ui.moduleDone": "✓ เสร็จแล้ว",
             "ui.moduleIncomplete": "ยังไม่เสร็จ",
+            "ui.restoredHint": "กู้คืนความคืบหน้าก่อนหน้าแล้ว (คำตอบที่เลือกไว้จะถูกเก็บไว้) ยังขาด: {parts} ความคืบหน้าจะอัปเดตอัตโนมัติเมื่อทำรายการติ๊ก/คำถามที่เหลือครบ",
+            "ui.missingRead": "การยืนยันการอ่าน {n} โมดูล",
+            "ui.missingChecks": "รายการตรวจสอบหน้างาน {n} รายการ",
+            "ui.missingAnswers": "คำตอบที่ถูกต้อง {n} ข้อ",
+            "ui.moduleMissingHint": "โมดูลนี้ยังขาด: {parts} (คำตอบที่เลือกไว้ถูกเก็บไว้)",
             "ui.learningObjectives": "วัตถุประสงค์การเรียนรู้",
             "ui.siteSteps": "ขั้นตอนหน้างาน",
             "ui.commonMistakes": "ข้อผิดพลาดที่พบบ่อย",
@@ -6767,15 +6864,43 @@
       try { localStorage.setItem(fullCourseStorageKey(), JSON.stringify(fullCourseState)); } catch (e) {}
     }
     function moduleState(id) {
-      if (!fullCourseState[id]) fullCourseState[id] = { read: false, answers: {}, checks: [] };
-      return fullCourseState[id];
+      if (!fullCourseState[id] || typeof fullCourseState[id] !== 'object') fullCourseState[id] = { read: false, answers: {}, checks: [] };
+      const st = fullCourseState[id];
+      st.read = !!st.read;
+      if (!st.answers || typeof st.answers !== 'object') st.answers = {};
+      Object.keys(st.answers).forEach(k => { st.answers[k] = Number(st.answers[k]); });
+      if (!Array.isArray(st.checks)) st.checks = [];
+      st.checks = st.checks.map(v => !!v);
+      return st;
     }
-    function isModuleComplete(mod) {
+    function moduleCompletion(mod) {
       const st = moduleState(mod.id);
       const questions = mod.scenarios.concat(mod.checks, [mod.applyCheck]);
-      const answersOk = questions.every((q, i) => st.answers[i] === q.answer);
-      const checklistOk = mod.checklist.every((_, i) => st.checks[i]);
-      return !!(st.read && answersOk && checklistOk);
+      const correctAnswers = questions.filter((q, i) => st.answers[i] === q.answer).length;
+      const answered = questions.filter((q, i) => st.answers[i] !== undefined && !Number.isNaN(st.answers[i])).length;
+      const checksDone = mod.checklist.filter((_, i) => st.checks[i]).length;
+      const missingAnswers = questions.length - correctAnswers;
+      const missingChecks = mod.checklist.length - checksDone;
+      const hasProgress = answered > 0 || st.read || checksDone > 0;
+      return {
+        complete: !!(st.read && missingAnswers === 0 && missingChecks === 0),
+        readOk: st.read, answered, correctAnswers, totalQuestions: questions.length,
+        checksDone, totalChecks: mod.checklist.length,
+        missingAnswers, missingChecks, hasProgress
+      };
+    }
+    function missingPartsText(list) {
+      const parts = [];
+      const readN = list.filter(c => !c.readOk).length;
+      const checkN = list.reduce((sum, c) => sum + c.missingChecks, 0);
+      const answerN = list.reduce((sum, c) => sum + c.missingAnswers, 0);
+      if (answerN) parts.push(tUi('missingAnswers', { n: answerN }));
+      if (readN) parts.push(tUi('missingRead', { n: readN }));
+      if (checkN) parts.push(tUi('missingChecks', { n: checkN }));
+      return parts.join('、');
+    }
+    function isModuleComplete(mod) {
+      return moduleCompletion(mod).complete;
     }
     function fullCourseProgress() {
       const done = FULL_COURSE_MODULES.filter(isModuleComplete);
@@ -6823,6 +6948,7 @@
           </summary>
           <div class="px-5 sm:px-6 pb-6 space-y-5 text-sm sm:text-base text-gray-700 leading-relaxed">
             <p class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-semibold">${escapeHtmlFull(isAnnual ? loc.focusAnnual : loc.focusNew)}</p>
+            <p id="fcMissing_${mod.id}" class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-semibold ${moduleCompletion(mod).complete || !moduleCompletion(mod).hasProgress ? 'hidden' : ''}">${moduleCompletion(mod).complete || !moduleCompletion(mod).hasProgress ? '' : escapeHtmlFull(tUi('moduleMissingHint', { parts: missingPartsText([moduleCompletion(mod)]) }))}</p>
             <div>
               <h4 class="font-extrabold text-gray-900 mb-2">${escapeHtmlFull(tUi('learningObjectives'))}</h4>
               <ul class="list-disc pl-5 space-y-1">${loc.objectives.map(o => `<li>${escapeHtmlFull(o)}</li>`).join('')}</ul>
@@ -6866,10 +6992,19 @@
       const pct = Math.round(p.doneMinutes / p.totalMinutes * 100);
       document.getElementById('fcProgressText').textContent = tUi('progressText', { doneModules: p.doneModules, totalModules: p.totalModules, doneMinutes: p.doneMinutes, totalMinutes: p.totalMinutes, pct });
       document.getElementById('fcProgressBar').style.width = pct + '%';
+      const completions = FULL_COURSE_MODULES.map(moduleCompletion);
+      const restored = completions.some(c => c.hasProgress);
       document.getElementById('fcProgressHint').textContent = p.complete
         ? tUi('progressComplete')
-        : tUi('progressIncomplete', { remaining: p.totalModules - p.doneModules });
+        : tUi('progressIncomplete', { remaining: p.totalModules - p.doneModules }) + (restored ? ' ' + tUi('restoredHint', { parts: missingPartsText(completions.filter(c => !c.complete)) }) : '');
       FULL_COURSE_MODULES.forEach(mod => {
+        const missingEl = document.getElementById('fcMissing_' + mod.id);
+        if (missingEl) {
+          const c = moduleCompletion(mod);
+          const show = !c.complete && c.hasProgress;
+          missingEl.classList.toggle('hidden', !show);
+          missingEl.textContent = show ? tUi('moduleMissingHint', { parts: missingPartsText([c]) }) : '';
+        }
         const el = document.getElementById('fcStatus_' + mod.id);
         if (el) {
           const done = isModuleComplete(mod);
